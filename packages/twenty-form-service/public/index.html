@@ -1,1295 +1,486 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IrishPayments - Customer Application Form</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --ip-green: #1C4B42;
-      --ip-green-light: #0C8665;
-      --ip-green-dark: #153b34;
-      --ip-blue: #1D59A8;
-      --ip-lime: #B4E717;
-      --ip-green-subtle: #e8f0ee;
-      --ip-green-glow: rgba(28, 75, 66, 0.15);
-      --surface: rgba(255, 255, 255, 0.72);
-      --surface-solid: #ffffff;
-      --surface-elevated: rgba(255, 255, 255, 0.88);
-      --border: rgba(0, 0, 0, 0.06);
-      --border-focus: var(--ip-green);
-      --text-primary: #1d1d1f;
-      --text-secondary: #6e6e73;
-      --text-tertiary: #aeaeb2;
-      --bg: #F6F5F2;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
-      --shadow-md: 0 4px 16px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
-      --shadow-lg: 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
-    }
-
-    /* Dark mode removed - light theme only */
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text-primary);
-      line-height: 1.47;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 48px 20px 64px;
-    }
-
-    .brand-header {
-      text-align: center;
-      margin-bottom: 40px;
-    }
-
-    .brand-logo {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-    }
-
-    .brand-header h1 {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-    }
-
-    .brand-header p {
-      font-size: 15px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    .wizard-nav {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 24px;
-      padding: 6px;
-      background: var(--surface);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .wizard-nav::-webkit-scrollbar { display: none; }
-
-    .wizard-dot {
-      flex-shrink: 0;
-      width: 32px;
-      height: 6px;
-      border-radius: 3px;
-      background: var(--border);
-      cursor: pointer;
-      transition: background 0.3s ease, flex-grow 0.3s ease;
-    }
-
-    .wizard-dot.active {
-      background: var(--ip-green);
-      flex-grow: 1;
-    }
-
-    .wizard-dot.completed {
-      background: var(--ip-green-light);
-    }
-
-    .step-counter {
-      text-align: center;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-    }
-
-    .section {
-      background: var(--surface);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
-      display: none;
-      animation: sectionIn 0.35s ease;
-    }
-
-    .section.active { display: block; }
-
-    @keyframes sectionIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .section h2 {
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ip-green);
-      margin-bottom: 20px;
-    }
-
-    .section-desc {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin: -12px 0 20px;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .field-row.single { grid-template-columns: 1fr; }
-
-    .field { position: relative; }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      transition: color 0.2s ease;
-    }
-
-    label .req {
-      color: var(--ip-green-light);
-      font-weight: 600;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 15px;
-      font-family: inherit;
-      color: var(--text-primary);
-      background: var(--surface-elevated);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-    }
-
-    input::placeholder, textarea::placeholder {
-      color: var(--text-tertiary);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--ip-green);
-      box-shadow: 0 0 0 3px var(--ip-green-glow);
-      background: var(--surface-solid);
-    }
-
-    input.error, select.error, textarea.error {
-      border-color: #ff3b30;
-      box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.1);
-    }
-
-    .error-msg {
-      font-size: 12px;
-      color: #ff3b30;
-      margin-top: 4px;
-      display: none;
-      line-height: 1.4;
-    }
-
-    .error-msg.visible { display: block; }
-
-    .radio-group.error-group, .checkbox-group.error-group {
-      border: 1.5px solid #ff3b30;
-      border-radius: var(--radius-sm);
-      padding: 4px;
-      box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.1);
-    }
-
-    textarea { resize: vertical; min-height: 80px; }
-
-    .radio-group, .checkbox-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .radio-group label, .checkbox-group label {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--text-primary);
-      cursor: pointer;
-      padding: 10px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--surface-elevated);
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .radio-group label:hover, .checkbox-group label:hover {
-      border-color: var(--ip-green);
-      background: var(--ip-green-subtle);
-    }
-
-    .radio-group input, .checkbox-group input {
-      width: auto;
-      padding: 0;
-      margin-top: 2px;
-      flex-shrink: 0;
-      accent-color: var(--ip-green);
-    }
-
-    .radio-group input:focus, .checkbox-group input:focus {
-      box-shadow: none;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-    }
-
-    .field-label .req {
-      color: var(--ip-green-light);
-      font-weight: 600;
-    }
-
-    .file-upload-item {
-      margin-bottom: 16px;
-    }
-
-    .file-upload-item label.file-label {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .file-zone {
-      border: 2px dashed var(--border);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      text-align: center;
-      cursor: pointer;
-      background: var(--surface-elevated);
-      transition: border-color 0.25s ease, background 0.25s ease, transform 0.15s ease;
-    }
-
-    .file-zone:hover {
-      border-color: var(--ip-green);
-      background: var(--ip-green-subtle);
-    }
-
-    .file-zone:active { transform: scale(0.98); }
-
-    .file-zone.drag-over {
-      border-color: var(--ip-green);
-      background: var(--ip-green-subtle);
-      border-style: solid;
-    }
-
-    .file-zone.has-file {
-      border-color: var(--ip-green-light);
-      border-style: solid;
-      background: var(--ip-green-subtle);
-    }
-
-    .file-zone input[type="file"] { display: none; }
-
-    .file-zone p {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    .file-zone .hint {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      margin-top: 4px;
-    }
-
-    .file-zone .file-name-display {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ip-green);
-      margin-top: 4px;
-    }
-
-    .terms-box {
-      max-height: 300px;
-      overflow-y: auto;
-      padding: 20px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-    }
-
-    .terms-box h3 {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin: 16px 0 8px;
-    }
-
-    .terms-box h3:first-child { margin-top: 0; }
-
-    .declaration-text {
-      padding: 16px;
-      background: var(--ip-green-subtle);
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      line-height: 1.6;
-      color: var(--text-primary);
-      margin-bottom: 20px;
-      font-style: italic;
-    }
-
-    .nav-buttons {
-      display: flex;
-      gap: 12px;
-      margin-top: 8px;
-    }
-
-    .nav-btn {
-      flex: 1;
-      padding: 14px 24px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      font-size: 15px;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      background: var(--surface-elevated);
-      color: var(--text-primary);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .nav-btn:hover { border-color: var(--ip-green); }
-    .nav-btn:active { transform: scale(0.98); }
-
-    .nav-btn.primary {
-      background: linear-gradient(135deg, var(--ip-green), var(--ip-green-light));
-      color: white;
-      border: none;
-      box-shadow: 0 2px 8px rgba(28, 75, 66, 0.3);
-    }
-
-    .nav-btn.primary:hover {
-      box-shadow: 0 4px 16px rgba(28, 75, 66, 0.4);
-    }
-
-    .nav-btn.primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .status-bar {
-      text-align: center;
-      margin-top: 16px;
-      padding: 14px 20px;
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      font-weight: 500;
-      display: none;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    .status-bar.success {
-      display: block;
-      background: rgba(52, 199, 89, 0.12);
-      color: #34c759;
-      border: 1px solid rgba(52, 199, 89, 0.2);
-    }
-
-    .status-bar.error {
-      display: block;
-      background: rgba(255, 59, 48, 0.1);
-      color: #ff3b30;
-      border: 1px solid rgba(255, 59, 48, 0.15);
-    }
-
-    .status-bar.loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: var(--ip-green-subtle);
-      color: var(--ip-green);
-      border: 1px solid rgba(10, 124, 66, 0.15);
-    }
-
-    .spinner {
-      width: 18px;
-      height: 18px;
-      border: 2px solid var(--ip-green-glow);
-      border-top-color: var(--ip-green);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .success-check {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      padding: 48px 20px;
-      text-align: center;
-      animation: successFadeIn 0.5s ease;
-    }
-
-    .success-check.visible { display: flex; }
-
-    @keyframes successFadeIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .success-icon {
-      width: 64px;
-      height: 64px;
-      background: linear-gradient(135deg, var(--ip-green), var(--ip-green-light));
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 16px rgba(28, 75, 66, 0.3);
-    }
-
-    .success-icon svg {
-      width: 32px;
-      height: 32px;
-      stroke: white;
-      fill: none;
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .success-check h2 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-
-    .success-check p {
-      font-size: 15px;
-      color: var(--text-secondary);
-      max-width: 380px;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 32px;
-      font-size: 12px;
-      color: var(--text-tertiary);
-    }
-
-    .footer a {
-      color: var(--ip-green);
-      text-decoration: none;
-    }
-
-    @media (max-width: 600px) {
-      .container { padding: 24px 16px 48px; }
-      .brand-header h1 { font-size: 26px; }
-      .field-row { grid-template-columns: 1fr; }
-      .section { padding: 20px; border-radius: var(--radius-md); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .section { animation: none; transition: none; }
-      .nav-btn { transition: opacity 0.2s ease; transform: none !important; }
-      .file-zone { transition: none; transform: none !important; }
-      .success-check { animation: none; }
-    }
-
-    @media (prefers-reduced-transparency: reduce) {
-      .section, .wizard-nav { background: var(--surface-solid); backdrop-filter: none; }
-      input, select, textarea { backdrop-filter: none; background: var(--surface-solid); }
-      .status-bar { backdrop-filter: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irish Payments - New Customer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ip-green: #0d9668;
+    --ip-green-dark: #0a7a54;
+    --ip-green-light: #e6f7f1;
+    --ip-bg: #f8fafb;
+    --ip-card: #ffffff;
+    --ip-text: #1a1a2e;
+    --ip-text-light: #64748b;
+    --ip-border: #e2e8f0;
+    --ip-error: #dc2626;
+    --ip-radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--ip-bg);
+    color: var(--ip-text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .header img { height: 40px; margin-bottom: 12px; }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header p { color: var(--ip-text-light); font-size: 14px; }
+  .agent-bar {
+    background: var(--ip-green-light);
+    border: 1px solid var(--ip-green);
+    border-radius: var(--ip-radius);
+    padding: 10px 16px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .agent-bar strong { color: var(--ip-green-dark); }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .product-card {
+    background: var(--ip-card);
+    border: 2px solid var(--ip-border);
+    border-radius: var(--ip-radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .product-card:hover {
+    border-color: var(--ip-green);
+    box-shadow: 0 2px 8px rgba(13, 150, 104, 0.12);
+  }
+  .product-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .product-card p { font-size: 13px; color: var(--ip-text-light); margin-bottom: 8px; }
+  .product-card .commission { font-size: 12px; color: var(--ip-green-dark); font-weight: 500; }
+
+  .form-card {
+    background: var(--ip-card);
+    border: 1px solid var(--ip-border);
+    border-radius: var(--ip-radius);
+    padding: 28px 24px;
+    margin-bottom: 16px;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .step-header h2 { font-size: 18px; font-weight: 600; }
+  .step-indicator {
+    font-size: 13px;
+    color: var(--ip-text-light);
+    background: var(--ip-bg);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--ip-border);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ip-green);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .field-group { margin-bottom: 16px; }
+  .field-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: var(--ip-text);
+  }
+  .field-group label .required { color: var(--ip-error); }
+  .field-group input,
+  .field-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--ip-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .field-group input:focus,
+  .field-group select:focus {
+    outline: none;
+    border-color: var(--ip-green);
+    box-shadow: 0 0 0 3px rgba(13, 150, 104, 0.1);
+  }
+  .field-group input.error,
+  .field-group select.error { border-color: var(--ip-error); }
+  .field-error { font-size: 12px; color: var(--ip-error); margin-top: 3px; }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+  .btn {
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--ip-green); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--ip-green-dark); }
+  .btn-secondary {
+    background: var(--ip-bg);
+    color: var(--ip-text);
+    border: 1px solid var(--ip-border);
+  }
+  .btn-secondary:hover:not(:disabled) { background: var(--ip-border); }
+  .btn-back { margin-right: auto; }
+
+  .success-card { text-align: center; padding: 48px 24px; }
+  .success-icon {
+    width: 56px; height: 56px;
+    background: var(--ip-green-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 28px;
+    color: var(--ip-green);
+  }
+  .success-card h2 { font-size: 20px; margin-bottom: 8px; }
+  .success-card p { color: var(--ip-text-light); font-size: 14px; }
+
+  .loading { text-align: center; padding: 48px; color: var(--ip-text-light); }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--ip-border);
+    border-top-color: var(--ip-green);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display: none !important; }
+  .hp-field { position: absolute; left: -9999px; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="brand-header">
-      <div class="brand-logo">
-        <img src="logo.png" alt="Irish Payments" style="height: 80px; width: auto; max-width: 100%;">
-      </div>
-      <h1>Customer Application Form</h1>
-      <p>Complete your application for EPOS and payment services</p>
+
+<div class="container">
+  <div class="header">
+    <img src="logo.png" alt="Irish Payments" onerror="this.style.display='none'">
+    <h1>New Customer Submission</h1>
+    <p>Select a product and fill in customer details</p>
+  </div>
+
+  <div id="agentBar" class="agent-bar hidden">
+    Agent: <strong id="agentName"></strong>
+  </div>
+
+  <div id="productSelect">
+    <div class="loading" id="productsLoading">
+      <div class="spinner"></div>
+      Loading products...
     </div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
 
-    <div class="wizard-nav" id="wizardNav"></div>
-    <div class="step-counter" id="stepCounter"></div>
-
-    <form id="applicationForm" novalidate>
-
-      <div style="position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden;" aria-hidden="true" tabindex="-1">
-        <label for="website">Website</label>
-        <input type="text" id="website" name="website" autocomplete="off" tabindex="-1">
-        <label for="faxNumber">Fax Number</label>
-        <input type="text" id="faxNumber" name="faxNumber" autocomplete="off" tabindex="-1">
+  <div id="formSection" class="hidden">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="form-card">
+      <div class="step-header">
+        <h2 id="stepTitle"></h2>
+        <span class="step-indicator" id="stepIndicator"></span>
       </div>
-
-      <!-- Section 2: Agent Details -->
-      <div class="section" data-step="0" data-title="Agent Details">
-        <h2>Agent Details (Office Use Only)</h2>
-        <div class="field-row single">
-          <div class="field">
-            <label>Seller's Email <span class="req">*</span></label>
-            <input type="email" name="sellerEmail" required>
-          </div>
+      <form id="stepForm" novalidate>
+        <div id="fieldsContainer"></div>
+        <div class="hp-field">
+          <input type="text" name="website" tabindex="-1" autocomplete="off">
+          <input type="text" name="faxNumber" tabindex="-1" autocomplete="off">
         </div>
-      </div>
-
-      <!-- Section 3: Business Details -->
-      <div class="section" data-step="1" data-title="Business Details">
-        <h2>Business Details</h2>
-        <div class="field-row single">
-          <div class="field">
-            <label>Trading Name (As on the receipt) <span class="req">*</span></label>
-            <input type="text" name="tradingName" required>
-          </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-back" id="btnBack">Back</button>
+          <button type="button" class="btn btn-primary" id="btnNext">Next</button>
+          <button type="submit" class="btn btn-primary hidden" id="btnSubmit">Submit</button>
         </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>LTD / Sole Trader Name <span class="req">*</span></label>
-            <input type="text" name="ltdName" required>
-          </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label>CRO Number (If Applicable)</label>
-            <input type="text" name="croNumber">
-          </div>
-          <div class="field">
-            <label>VAT (If VAT Registered)</label>
-            <input type="text" name="vatNumber">
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Business Address <span class="req">*</span></label>
-            <input type="text" name="businessAddress" required placeholder="Full trading address">
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <span class="field-label">Industry Sector <span class="req">*</span></span>
-            <div class="radio-group">
-              <label><input type="radio" name="industrySector" value="Hospitality" required> Hospitality</label>
-              <label><input type="radio" name="industrySector" value="Retail"> Retail</label>
-              <label><input type="radio" name="industrySector" value="Services"> Services</label>
-              <label><input type="radio" name="industrySector" value="Other"> Other</label>
-            </div>
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Industry Sector - Subcategory</label>
-            <input type="text" name="industrySubcategory" placeholder="e.g. Restaurant, Pub, Salon">
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 4: Primary Contact -->
-      <div class="section" data-step="2" data-title="Primary Contact">
-        <h2>Primary / Owner Contact Details</h2>
-        <div class="field-row single">
-          <div class="field">
-            <label>Signatory's Full Name <span class="req">*</span></label>
-            <input type="text" name="signatoryName" required>
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Job Title / Position <span class="req">*</span></label>
-            <input type="text" name="jobTitle" required>
-          </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label>Phone Number <span class="req">*</span></label>
-            <input type="tel" name="phone" required value="+353" placeholder="+353 XXX XXX XXXX">
-          </div>
-          <div class="field">
-            <label>Email Address <span class="req">*</span></label>
-            <input type="email" name="email" required>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 5: Location Contact -->
-      <div class="section" data-step="3" data-title="Location Contact">
-        <h2>Location Contact Details</h2>
-        <p class="section-desc">If different from primary contact</p>
-        <div class="field-row single">
-          <div class="field">
-            <label>Contact Full Name</label>
-            <input type="text" name="locationContactName">
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Job Title / Position</label>
-            <input type="text" name="locationJobTitle">
-          </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label>Mobile Number</label>
-            <input type="tel" name="locationPhone" value="+353" placeholder="+353 XXX XXX XXXX">
-          </div>
-          <div class="field">
-            <label>Email Address</label>
-            <input type="email" name="locationEmail" placeholder="Must differ from primary">
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Location Address</label>
-            <input type="text" name="locationAddress" placeholder="Full location address">
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 6: Products & Services -->
-      <div class="section" data-step="4" data-title="Products & Services">
-        <h2>Products & Services</h2>
-        <div class="field-row single">
-          <div class="field">
-            <label>Number of Locations <span class="req">*</span></label>
-            <input type="number" name="numberOfLocations" min="1" required>
-          </div>
-        </div>
-
-        <span class="field-label">Users per Location <span class="req">*</span></span>
-        <div class="checkbox-group">
-          <label><input type="checkbox" name="usersPerLocation" value="Owner Required"> Owner Required</label>
-          <label><input type="checkbox" name="usersPerLocation" value="Manager"> Manager</label>
-          <label><input type="checkbox" name="usersPerLocation" value="1-2 Cashiers"> 1-2 Cashiers</label>
-          <label><input type="checkbox" name="usersPerLocation" value="2-4 Cashiers"> 2-4 Cashiers</label>
-          <label><input type="checkbox" name="usersPerLocation" value="4+ Cashiers"> 4+ Cashiers</label>
-        </div>
-
-        <span class="field-label">Hardware Requirement (One-Off Cost) <span class="req">*</span></span>
-        <div class="checkbox-group">
-          <label><input type="checkbox" name="hardwareRequirement" value="Pack 1 Single Screen+Printer+Cash Drawer €799+VAT"> Pack 1: Single Screen + Printer + Cash Drawer - &euro;799+VAT</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Pack 2 Single Screen+Printer+Cash Drawer+Scanner €849+VAT"> Pack 2: Single Screen + Printer + Cash Drawer + Scanner - &euro;849+VAT</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Dual Secondary Screen 11.6in €79+VAT"> Dual Secondary Screen 11.6" Add &euro;79+VAT</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Extra Printer €79+VAT"> Extra Printer Add &euro;79+VAT</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Extra Barcode Scanner €79+VAT"> Extra Barcode Scanner Add &euro;79+VAT</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Kitchen Display €119+VAT"> Kitchen Display Add &euro;119+VAT</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Self Serving Kiosk - Not Available"> Self Serving Kiosk - Not Available</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Self Checkout - Not Available"> Self Checkout - Not Available</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Weighing Scale - Not Available"> Weighing Scale - Not Available</label>
-          <label><input type="checkbox" name="hardwareRequirement" value="Other"> Other</label>
-        </div>
-
-        <span class="field-label">Payment Processing (Separate Application Required) <span class="req">*</span></span>
-        <div class="radio-group">
-          <label><input type="radio" name="paymentProcessing" value="AIBMS Pax A920" required> AIBMS Pax A920 - Rental &euro;20+VAT + Transaction Costs</label>
-          <label><input type="radio" name="paymentProcessing" value="DOJO Pax A920"> DOJO Pax A920 - Rental &euro;20+VAT + Transaction Costs</label>
-          <label><input type="radio" name="paymentProcessing" value="MyPos N95"> MyPos N95 - Rental &euro;20+VAT + Transaction Costs</label>
-          <label><input type="radio" name="paymentProcessing" value="BOIPA Pax A920 Pro"> BOIPA Pax A920 Pro - Rental &euro;20+VAT + Transaction Costs</label>
-          <label><input type="radio" name="paymentProcessing" value="WorldPay DX8000"> WorldPay DX8000 - Rental &euro;20+VAT + Transaction Costs</label>
-        </div>
-
-        <span class="field-label">Preferred Operating System <span class="req">*</span></span>
-        <div class="radio-group">
-          <label><input type="radio" name="preferredOS" value="Windows" required> Windows</label>
-          <label><input type="radio" name="preferredOS" value="Android"> Android</label>
-        </div>
-
-        <span class="field-label">Software Requirement <span class="req">*</span></span>
-        <div class="checkbox-group">
-          <label><input type="checkbox" name="softwareRequirement" value="Multi Location"> Multi Location</label>
-          <label><input type="checkbox" name="softwareRequirement" value="Online Ordering"> Online Ordering</label>
-          <label><input type="checkbox" name="softwareRequirement" value="Online/eCommerce Integration"> Online / eCommerce Integration</label>
-          <label><input type="checkbox" name="softwareRequirement" value="Card payment integration"> Card Payment Integration</label>
-          <label><input type="checkbox" name="softwareRequirement" value="Cloud Base Access"> Cloud Base Access</label>
-          <label><input type="checkbox" name="softwareRequirement" value="Other"> Other</label>
-        </div>
-      </div>
-
-      <!-- Section 7: Billing & Payment -->
-      <div class="section" data-step="5" data-title="Billing & Payment">
-        <h2>Billing & Payment Details</h2>
-
-        <span class="field-label">Software Licence Fee (Monthly) &euro;59 + VAT <span class="req">*</span></span>
-        <div class="radio-group">
-          <label><input type="radio" name="softwareLicence" value="Software Only (Monthly) €59+VAT" required> Software Only (Monthly) &euro;59+VAT</label>
-          <label><input type="radio" name="softwareLicence" value="Software (Monthly) €59 + Pack 1 Hardware (One-Off) €799"> Software (Monthly) &euro;59 + Pack 1 Hardware (One-Off) &euro;799</label>
-          <label><input type="radio" name="softwareLicence" value="Software (Monthly) €59 + Pack 2 Hardware (One-Off) €849"> Software (Monthly) &euro;59 + Pack 2 Hardware (One-Off) &euro;849</label>
-          <label><input type="radio" name="softwareLicence" value="Software (Monthly) €99 + Pack 1 Hardware (One-Off) €0"> Software (Monthly) &euro;99 + Pack 1 Hardware (One-Off) &euro;0</label>
-          <label><input type="radio" name="softwareLicence" value="Software (Monthly) €109 + Pack 2 Hardware (One-Off) €0"> Software (Monthly) &euro;109 + Pack 2 Hardware (One-Off) &euro;0</label>
-          <label><input type="radio" name="softwareLicence" value="Customised Offer (Please Refer to Manager)"> Customised Offer (Please Refer to Manager)</label>
-          <label><input type="radio" name="softwareLicence" value="Other"> Other</label>
-        </div>
-
-        <span class="field-label">Installation and Programming (One-Off Cost) <span class="req">*</span></span>
-        <div class="radio-group">
-          <label><input type="radio" name="installationCost" value="Small Takeaway €200+VAT" required> Small Takeaway &euro;200+VAT</label>
-          <label><input type="radio" name="installationCost" value="Large Takeaway €300+VAT"> Large Takeaway &euro;300+VAT</label>
-          <label><input type="radio" name="installationCost" value="Retail Shop €250+VAT"> Retail Shop &euro;250+VAT</label>
-          <label><input type="radio" name="installationCost" value="Large Retail €450+VAT"> Large Retail &euro;450+VAT</label>
-          <label><input type="radio" name="installationCost" value="Services €100+VAT"> Services &euro;100+VAT</label>
-          <label><input type="radio" name="installationCost" value="Free"> Free</label>
-          <label><input type="radio" name="installationCost" value="Other"> Other</label>
-        </div>
-      </div>
-
-      <!-- Section 9: Documents Upload -->
-      <div class="section" data-step="6" data-title="Documents">
-        <h2>Documents Upload</h2>
-        <p class="section-desc">All documents must be valid and within 3 months</p>
-
-        <div class="file-upload-item">
-          <label class="file-label">ID</label>
-          <div class="file-zone" data-field="docId">
-            <p>Drop file or click to browse</p>
-            <p class="hint">PDF, JPG, PNG up to 10MB</p>
-            <input type="file" name="docId" accept=".pdf,.jpg,.jpeg,.png">
-          </div>
-        </div>
-
-        <div class="file-upload-item">
-          <label class="file-label">Proof of Bank (POB)</label>
-          <div class="file-zone" data-field="docProofOfBank">
-            <p>Drop file or click to browse</p>
-            <p class="hint">PDF, JPG, PNG up to 10MB</p>
-            <input type="file" name="docProofOfBank" accept=".pdf,.jpg,.jpeg,.png">
-          </div>
-        </div>
-
-        <div class="file-upload-item">
-          <label class="file-label">Proof of Trading Address (POTA)</label>
-          <div class="file-zone" data-field="docTradingAddress">
-            <p>Drop file or click to browse</p>
-            <p class="hint">PDF, JPG, PNG up to 10MB</p>
-            <input type="file" name="docTradingAddress" accept=".pdf,.jpg,.jpeg,.png">
-          </div>
-        </div>
-
-        <div class="file-upload-item">
-          <label class="file-label">Proof of Home Address (POHA)</label>
-          <div class="file-zone" data-field="docHomeAddress">
-            <p>Drop file or click to browse</p>
-            <p class="hint">PDF, JPG, PNG up to 10MB</p>
-            <input type="file" name="docHomeAddress" accept=".pdf,.jpg,.jpeg,.png">
-          </div>
-        </div>
-
-        <div class="file-upload-item">
-          <label class="file-label">Shop Photos In & Out</label>
-          <div class="file-zone" data-field="docShopPhotos">
-            <p>Drop files or click to browse</p>
-            <p class="hint">PDF, JPG, PNG up to 10MB</p>
-            <input type="file" name="docShopPhotos" accept=".pdf,.jpg,.jpeg,.png" multiple>
-          </div>
-        </div>
-
-        <div class="file-upload-item">
-          <label class="file-label">Existing Payment / Switcher Statement</label>
-          <div class="file-zone" data-field="docPaymentStatement">
-            <p>Drop file or click to browse</p>
-            <p class="hint">PDF, JPG, PNG up to 10MB</p>
-            <input type="file" name="docPaymentStatement" accept=".pdf,.jpg,.jpeg,.png">
-          </div>
-        </div>
-
-        <div class="file-upload-item">
-          <label class="file-label">Menu / Items / Prices / Logo, etc</label>
-          <div class="file-zone" data-field="docMenu">
-            <p>Drop files or click to browse</p>
-            <p class="hint">PDF, JPG, PNG up to 10MB</p>
-            <input type="file" name="docMenu" accept=".pdf,.jpg,.jpeg,.png" multiple>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 10: Terms and Conditions -->
-      <div class="section" data-step="7" data-title="Terms & Conditions">
-        <h2>Terms and Conditions</h2>
-        <div class="terms-box">
-          <p>These Terms and Conditions ('Terms') govern the supply of EPOS hardware, software and related services by Umbak Technologies Ltd Trading As Irish Payments ('the Company', 'we', 'us') to the customer named in this Application Form ('the Customer', 'you'). By signing this form, you agree to be bound by these Terms.</p>
-
-          <h3>1. Definitions</h3>
-          <p>In these Terms, 'Equipment' means any EPOS hardware supplied to the Customer, including but not limited to terminals, card readers, receipt printers, and barcode scanners. 'Software' means the point-of-sale software, licences and associated updates provided by the Company. 'Services' means installation, training, support, maintenance and any other services described in this Agreement.</p>
-
-          <h3>2. Application and Acceptance</h3>
-          <p>This Application Form does not constitute a binding agreement until it has been reviewed and accepted in writing by the Company. The Company reserves the right to decline any application at its sole discretion, including where credit or identity checks are not satisfactory.</p>
-
-          <h3>3. Equipment and Software</h3>
-          <p>Title to any purchased Equipment passes to the Customer only once payment has been received in full. Where Equipment is leased or rented, title remains with the Company at all times. The Software is licensed, not sold, to the Customer for use solely in connection with the Customer's business for the duration of the agreement.</p>
-
-          <h3>4. Fees and Payment</h3>
-          <p>The Customer agrees to pay all set-up fees, monthly subscription fees, transaction fees and any other charges as set out in the Company's current pricing schedule provided separately. Fees are payable by Direct Debit unless otherwise agreed in writing. Late payments may incur interest and/or suspension of Services.</p>
-
-          <h3>5. Contract Term and Renewal</h3>
-          <p>Unless otherwise stated, this Agreement commences on the go-live date and continues for the minimum term specified in the pricing schedule. Thereafter it will renew on a rolling basis unless either party gives written notice in accordance with Clause 8 (Termination).</p>
-
-          <h3>6. Installation and Training</h3>
-          <p>The Company will arrange installation and basic staff training at a mutually agreed date and cost. The Customer is responsible for ensuring adequate power, internet connectivity and a suitable environment for the Equipment prior to installation.</p>
-
-          <h3>7. Support and Maintenance</h3>
-          <p>The Company will provide reasonable technical support during standard business hours, or as otherwise specified in the service level agreement. Support does not cover faults caused by misuse, unauthorised modification, or third-party interference with the Equipment or Software.</p>
-
-          <h3>8. Termination</h3>
-          <p>Either party may terminate this Agreement by giving the notice period specified in the pricing schedule. The Company may terminate immediately if the Customer breaches these Terms, becomes insolvent, or fails to make payment when due. On termination, any leased Equipment must be returned in good working order within 14 days in its original packaging.</p>
-
-          <h3>9. Data Protection</h3>
-          <p>The Company will process personal and transactional data collected through the EPOS system in accordance with applicable data protection law, including UK GDPR/GDPR as relevant, and its Privacy Policy, a copy of which is available on request.</p>
-
-          <h3>10. Liability</h3>
-          <p>The Company's total liability arising from this Agreement is limited to the fees paid by the Customer in the twelve (12) months preceding the claim, except in respect of death, personal injury, or fraud, for which liability is not limited. The Company shall not be liable for indirect or consequential losses, including loss of profits or business interruption.</p>
-
-          <h3>11. Warranties</h3>
-          <p>The Company warrants that the Equipment will be free from material defects for the manufacturer's standard warranty period. This does not cover damage caused by accident, misuse, or unauthorised repair.</p>
-
-          <h3>12. Force Majeure</h3>
-          <p>Neither party shall be liable for any failure or delay in performance caused by circumstances beyond its reasonable control, including but not limited to power failures, internet outages, natural disasters, or third-party supplier failures.</p>
-
-          <h3>13. Governing Law</h3>
-          <p>These Terms are governed by and construed in accordance with the laws of Republic of Ireland, and the parties submit to the exclusive jurisdiction of the courts of Republic of Ireland.</p>
-
-          <h3>14. Amendments</h3>
-          <p>The Company may update these Terms from time to time. Customers will be given reasonable written notice of any material changes before they take effect.</p>
-        </div>
-      </div>
-
-      <!-- Section 11: Declaration & Signature -->
-      <div class="section" data-step="8" data-title="Declaration">
-        <h2>Declaration and Signature</h2>
-        <div class="declaration-text">
-          I confirm that the information provided in this Application Form is accurate and complete to the best of my knowledge. I have read, understood, and agree to be bound by the Terms and Conditions set out above on behalf of the business named in this form. I am over 18 years old and eligible to sign a contract.
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Print Name <span class="req">*</span></label>
-            <input type="text" name="printName" required>
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Signature <span class="req">*</span></label>
-            <input type="text" name="signature" required placeholder="Type your full name as signature">
-          </div>
-        </div>
-        <div class="field-row single">
-          <div class="field">
-            <label>Date <span class="req">*</span></label>
-            <input type="date" name="signatureDate" required>
-          </div>
-        </div>
-      </div>
-
-      <div class="nav-buttons" id="navButtons">
-        <button type="button" class="nav-btn" id="prevBtn" onclick="prevStep()">Back</button>
-        <button type="button" class="nav-btn primary" id="nextBtn" onclick="nextStep()">Continue</button>
-      </div>
-      <div class="status-bar" id="status"></div>
-    </form>
-
-    <div class="success-check" id="successView">
-      <div class="success-icon">
-        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
-      <h2>Application Received</h2>
-      <p>Thank you for applying. Our team will review your application and be in touch within 1-2 business days.</p>
-    </div>
-
-    <div class="footer">
-      <p>&copy; 2026 IrishPayments &middot; <a href="https://irishpayments.ie">irishpayments.ie</a></p>
+      </form>
     </div>
   </div>
 
-  <script>
-    const form = document.getElementById('applicationForm');
-    const statusEl = document.getElementById('status');
-    const successView = document.getElementById('successView');
-    const wizardNav = document.getElementById('wizardNav');
-    const stepCounter = document.getElementById('stepCounter');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
+  <div id="successSection" class="hidden">
+    <div class="form-card success-card">
+      <div class="success-icon">&#10003;</div>
+      <h2>Customer Submitted Successfully</h2>
+      <p id="successMessage">The customer has been added to the CRM.</p>
+      <div class="btn-row" style="justify-content:center; margin-top:20px;">
+        <button class="btn btn-primary" onclick="resetForm()">Submit Another</button>
+      </div>
+    </div>
+  </div>
 
-    const sections = Array.from(form.querySelectorAll('.section[data-step]'));
-    const totalSteps = sections.length;
-    let currentStep = 0;
+  <div id="errorSection" class="hidden">
+    <div class="form-card" style="border-color:var(--ip-error);">
+      <h2 style="color:var(--ip-error);margin-bottom:8px;">Submission Failed</h2>
+      <p id="errorMessage" style="color:var(--ip-text-light);font-size:14px;"></p>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-secondary" onclick="resetForm()">Start Over</button>
+        <button class="btn btn-primary" onclick="retrySubmit()">Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-    function initWizard() {
-      for (let i = 0; i < totalSteps; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'wizard-dot';
-        dot.onclick = () => goToStep(i);
-        wizardNav.appendChild(dot);
-      }
-      renderStep();
-    }
+<script>
+var params = new URLSearchParams(window.location.search);
+var memberId = params.get('memberId') || '';
+var memberEmail = params.get('memberEmail') || '';
+var memberName = params.get('memberName') || '';
 
-    function renderStep() {
-      sections.forEach((s, i) => {
-        s.classList.toggle('active', i === currentStep);
-      });
+var selectedProduct = null;
+var currentStep = 0;
+var formData = {};
 
-      const dots = wizardNav.querySelectorAll('.wizard-dot');
-      dots.forEach((d, i) => {
-        d.className = 'wizard-dot';
-        if (i === currentStep) d.classList.add('active');
-        else if (i < currentStep) d.classList.add('completed');
-      });
+if (memberId) {
+  document.getElementById('agentBar').classList.remove('hidden');
+  document.getElementById('agentName').textContent = memberName || memberEmail || memberId;
+}
 
-      const title = sections[currentStep].dataset.title;
-      stepCounter.textContent = `Step ${currentStep + 1} of ${totalSteps} - ${title}`;
+async function init() {
+  try {
+    var res = await fetch('api/products');
+    var productSummaries = await res.json();
 
-      prevBtn.style.display = currentStep === 0 ? 'none' : '';
-      nextBtn.textContent = currentStep === totalSteps - 1 ? 'Submit Application' : 'Continue';
-    }
+    document.getElementById('productsLoading').classList.add('hidden');
+    var grid = document.getElementById('productGrid');
 
-    function goToStep(step) {
-      if (step < 0 || step >= totalSteps) return;
-      currentStep = step;
-      renderStep();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function prevStep() {
-      goToStep(currentStep - 1);
-    }
-
-    const fieldHints = {
-      sellerEmail: { msg: 'Enter a valid email address, e.g. agent@irishpayments.ie', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
-      tradingName: { msg: 'Enter the business name as it appears on receipts' },
-      ltdName: { msg: 'Enter the registered company or sole trader name' },
-      croNumber: { msg: 'CRO number should be 6 digits, e.g. 123456', validate: v => !v || /^\d{4,8}$/.test(v) },
-      vatNumber: { msg: 'VAT number format: IE1234567X or IE1234567XX', validate: v => !v || /^(IE)?\d{7,8}[A-Z]{1,2}$/i.test(v.replace(/\s/g, '')) },
-      businessAddress: { msg: 'Enter the full trading address including city and county' },
-      signatoryName: { msg: 'Enter your full legal name (first and last name)', validate: v => v.trim().split(/\s+/).length >= 2 },
-      jobTitle: { msg: 'Enter your role, e.g. Owner, Director, Manager' },
-      phone: { msg: 'Enter a valid Irish phone number, e.g. +353 87 123 4567', validate: v => v.replace(/[\s+\-()]/g, '').length >= 10 },
-      email: { msg: 'Enter a valid email address, e.g. name@example.com', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
-      locationPhone: { msg: 'Enter a valid phone number, e.g. +353 87 123 4567', validate: v => !v || v === '+353' || v.replace(/[\s+\-()]/g, '').length >= 10 },
-      locationEmail: { msg: 'Enter a valid email address different from primary contact', validate: v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
-      numberOfLocations: { msg: 'Enter the number of business locations (minimum 1)', validate: v => parseInt(v) >= 1 },
-      printName: { msg: 'Type your full name exactly as it should appear' },
-      signature: { msg: 'Type your full legal name as your electronic signature' },
-      signatureDate: { msg: 'Select today\'s date' },
-      industrySector: { msg: 'Please select your industry sector', isGroup: true },
-      usersPerLocation: { msg: 'Select at least one option for users per location', isGroup: true, isCheckbox: true },
-      hardwareRequirement: { msg: 'Select at least one hardware option', isGroup: true, isCheckbox: true },
-      paymentProcessing: { msg: 'Please select a payment processing option', isGroup: true },
-      preferredOS: { msg: 'Please select your preferred operating system', isGroup: true },
-      softwareRequirement: { msg: 'Select at least one software feature', isGroup: true, isCheckbox: true },
-      softwareLicence: { msg: 'Please select a software licence plan', isGroup: true },
-      installationCost: { msg: 'Please select an installation option', isGroup: true },
-    };
-
-    function showFieldError(input, msg) {
-      let errorEl = input.closest('.field')?.querySelector('.error-msg');
-      if (!errorEl) {
-        const hint = fieldHints[input.name];
-        if (hint && hint.isGroup) {
-          const group = input.closest('.radio-group, .checkbox-group');
-          if (group) {
-            group.classList.add('error-group');
-            errorEl = group.nextElementSibling;
-            if (!errorEl || !errorEl.classList.contains('error-msg')) {
-              errorEl = document.createElement('div');
-              errorEl.className = 'error-msg';
-              group.parentNode.insertBefore(errorEl, group.nextSibling);
-            }
-          }
-        }
-        if (!errorEl) return;
-      }
-      errorEl.textContent = msg;
-      errorEl.classList.add('visible');
-    }
-
-    function clearFieldError(input) {
-      input.classList.remove('error');
-      const errorEl = input.closest('.field')?.querySelector('.error-msg');
-      if (errorEl) errorEl.classList.remove('visible');
-      const group = input.closest('.radio-group, .checkbox-group');
-      if (group) {
-        group.classList.remove('error-group');
-        const groupErr = group.nextElementSibling;
-        if (groupErr && groupErr.classList.contains('error-msg')) groupErr.classList.remove('visible');
-      }
-    }
-
-    function validateInput(input) {
-      const hint = fieldHints[input.name] || {};
-      const val = input.value.trim();
-
-      if (hint.isGroup) {
-        const section = input.closest('.section');
-        const group = section.querySelectorAll(`input[name="${input.name}"]`);
-        const checked = Array.from(group).some(r => r.checked);
-        if (!checked) {
-          showFieldError(input, hint.msg);
-          return false;
-        }
-        clearFieldError(input);
-        return true;
-      }
-
-      if (input.required && !val) {
-        input.classList.add('error');
-        showFieldError(input, hint.msg || 'This field is required');
-        return false;
-      }
-
-      if (hint.validate && val && !hint.validate(val)) {
-        input.classList.add('error');
-        showFieldError(input, hint.msg);
-        return false;
-      }
-
-      if (input.type === 'tel' && input.required && val.replace(/[\s+\-()]/g, '').length < 10) {
-        input.classList.add('error');
-        showFieldError(input, hint.msg || 'Enter a valid phone number');
-        return false;
-      }
-
-      if (input.type === 'email' && val && !input.validity.valid) {
-        input.classList.add('error');
-        showFieldError(input, hint.msg || 'Enter a valid email address');
-        return false;
-      }
-
-      clearFieldError(input);
-      return true;
-    }
-
-    function nextStep() {
-      const section = sections[currentStep];
-      const requiredInputs = section.querySelectorAll('input[required], select[required], textarea[required]');
-      let valid = true;
-      let firstInvalid = null;
-      const validated = new Set();
-
-      requiredInputs.forEach(input => {
-        if (validated.has(input.name)) return;
-        validated.add(input.name);
-
-        if (!validateInput(input)) {
-          valid = false;
-          if (!firstInvalid) firstInvalid = input;
-        }
-      });
-
-      const checkboxGroups = section.querySelectorAll('.checkbox-group');
-      checkboxGroups.forEach(group => {
-        const inputs = group.querySelectorAll('input[type="checkbox"]');
-        if (inputs.length === 0) return;
-        const name = inputs[0].name;
-        if (validated.has(name)) return;
-        validated.add(name);
-        const hint = fieldHints[name];
-        if (!hint || !hint.isCheckbox) return;
-        const checked = Array.from(inputs).some(c => c.checked);
-        if (!checked) {
-          valid = false;
-          group.classList.add('error-group');
-          let errorEl = group.nextElementSibling;
-          if (!errorEl || !errorEl.classList.contains('error-msg')) {
-            errorEl = document.createElement('div');
-            errorEl.className = 'error-msg';
-            group.parentNode.insertBefore(errorEl, group.nextSibling);
-          }
-          errorEl.textContent = hint.msg;
-          errorEl.classList.add('visible');
-          if (!firstInvalid) firstInvalid = inputs[0];
-        }
-      });
-
-      if (!valid) {
-        showStatus('Please correct the highlighted fields before continuing.', 'error');
-        if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-
-      statusEl.className = 'status-bar';
-      statusEl.style.display = 'none';
-
-      if (currentStep === totalSteps - 1) {
-        submitForm();
-      } else {
-        goToStep(currentStep + 1);
-      }
-    }
-
-    async function submitForm() {
-      nextBtn.disabled = true;
-      showStatus('Submitting your application...', 'loading');
-
-      const formPayload = new FormData();
-      const data = {};
-
-      new FormData(form).forEach((val, key) => {
-        if (key.startsWith('doc')) return;
-        if (data[key]) {
-          if (Array.isArray(data[key])) data[key].push(val);
-          else data[key] = [data[key], val];
-        } else {
-          data[key] = val;
-        }
-      });
-
-      formPayload.append('formData', JSON.stringify(data));
-
-      const fileInputs = form.querySelectorAll('input[type="file"]');
-      fileInputs.forEach(input => {
-        if (input.files.length > 0) {
-          Array.from(input.files).forEach(file => {
-            formPayload.append(input.name, file);
-          });
-        }
-      });
-
-      try {
-        const response = await fetch('api/submit', { method: 'POST', body: formPayload });
-        const result = await response.json();
-
-        if (result.success) {
-          statusEl.className = 'status-bar';
-          statusEl.style.display = 'none';
-          form.style.display = 'none';
-          wizardNav.style.display = 'none';
-          stepCounter.style.display = 'none';
-          successView.classList.add('visible');
-          successView.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          showStatus(result.error || 'Something went wrong. Please try again.', 'error');
-          nextBtn.disabled = false;
-        }
-      } catch (err) {
-        showStatus('Network error. Please check your connection and try again.', 'error');
-        nextBtn.disabled = false;
-      }
-    }
-
-    function showStatus(message, type) {
-      if (type === 'loading') {
-        statusEl.innerHTML = '<div class="spinner"></div>' + message;
-      } else {
-        statusEl.textContent = message;
-      }
-      statusEl.className = 'status-bar ' + type;
-    }
-
-    document.querySelectorAll('.field').forEach(field => {
-      const input = field.querySelector('input, select, textarea');
-      if (input && !field.querySelector('.error-msg')) {
-        const errDiv = document.createElement('div');
-        errDiv.className = 'error-msg';
-        field.appendChild(errDiv);
-      }
+    productSummaries.forEach(function(p) {
+      var card = document.createElement('div');
+      card.className = 'product-card';
+      card.innerHTML =
+        '<h3>' + esc(p.name) + '</h3>' +
+        '<p>' + esc(p.description) + '</p>' +
+        '<span class="commission">Commission: ' + (p.commissionType === 'flat' ? '€' + esc(p.commissionRate) : esc(p.commissionRate) + '%') + '</span>';
+      card.onclick = function() { selectProduct(p.id); };
+      grid.appendChild(card);
     });
+  } catch (err) {
+    document.getElementById('productsLoading').innerHTML =
+      '<p style="color:var(--ip-error)">Failed to load products. Please refresh.</p>';
+  }
+}
 
-    document.querySelectorAll('input, select, textarea').forEach(input => {
-      input.addEventListener('focus', () => clearFieldError(input));
-      input.addEventListener('blur', () => {
-        if (input.classList.contains('error') || (input.value.trim() && fieldHints[input.name])) {
-          validateInput(input);
-        }
+async function selectProduct(productId) {
+  var res = await fetch('api/products/' + productId);
+  selectedProduct = await res.json();
+  currentStep = 0;
+  formData = {};
+
+  if (memberId) {
+    formData.accountOwnerId = memberId;
+    formData.agentName = memberName || memberEmail;
+  }
+
+  document.getElementById('productSelect').classList.add('hidden');
+  document.getElementById('formSection').classList.remove('hidden');
+  renderStep();
+}
+
+function renderStep() {
+  var step = selectedProduct.steps[currentStep];
+  var total = selectedProduct.steps.length;
+
+  document.getElementById('stepTitle').textContent = step.title;
+  document.getElementById('stepIndicator').textContent = 'Step ' + (currentStep + 1) + ' of ' + total;
+  document.getElementById('progressFill').style.width = ((currentStep + 1) / total * 100) + '%';
+
+  var container = document.getElementById('fieldsContainer');
+  container.innerHTML = '';
+
+  step.fields.forEach(function(field) {
+    var group = document.createElement('div');
+    group.className = 'field-group';
+
+    var label = document.createElement('label');
+    label.setAttribute('for', 'field-' + field.name);
+    label.innerHTML = esc(field.label) + (field.required ? ' <span class="required">*</span>' : '');
+    group.appendChild(label);
+
+    var input;
+    if (field.type === 'select' && field.options) {
+      input = document.createElement('select');
+      var opts = '<option value="">Select...</option>';
+      field.options.forEach(function(o) {
+        var sel = formData[field.name] === o ? ' selected' : '';
+        opts += '<option value="' + esc(o) + '"' + sel + '>' + esc(o) + '</option>';
       });
-    });
+      input.innerHTML = opts;
+    } else {
+      input = document.createElement('input');
+      input.type = field.type || 'text';
+      input.value = formData[field.name] || '';
+      if (field.placeholder) input.placeholder = field.placeholder;
+    }
 
-    document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        const group = cb.closest('.checkbox-group');
-        if (group && group.classList.contains('error-group')) {
-          group.classList.remove('error-group');
-          const errEl = group.nextElementSibling;
-          if (errEl && errEl.classList.contains('error-msg')) errEl.classList.remove('visible');
-        }
-      });
-    });
+    input.id = 'field-' + field.name;
+    input.name = field.name;
+    if (field.required) input.required = true;
+    group.appendChild(input);
+    container.appendChild(group);
+  });
 
-    document.querySelectorAll('.file-zone').forEach(zone => {
-      const input = zone.querySelector('input[type="file"]');
+  var isFirst = currentStep === 0;
+  var isLast = currentStep === total - 1;
+  document.getElementById('btnBack').classList.toggle('hidden', isFirst);
+  document.getElementById('btnNext').classList.toggle('hidden', isLast);
+  document.getElementById('btnSubmit').classList.toggle('hidden', !isLast);
+}
 
-      zone.addEventListener('click', (e) => {
-        if (e.target !== input) input.click();
-      });
+function saveCurrentStep() {
+  var step = selectedProduct.steps[currentStep];
+  step.fields.forEach(function(field) {
+    var el = document.getElementById('field-' + field.name);
+    if (el) formData[field.name] = el.value;
+  });
+}
 
-      zone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        zone.classList.add('drag-over');
-      });
+function validateCurrentStep() {
+  var step = selectedProduct.steps[currentStep];
+  var valid = true;
 
-      zone.addEventListener('dragleave', () => {
-        zone.classList.remove('drag-over');
-      });
+  step.fields.forEach(function(field) {
+    var el = document.getElementById('field-' + field.name);
+    var existing = el.parentElement.querySelector('.field-error');
+    if (existing) existing.remove();
+    el.classList.remove('error');
 
-      zone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        zone.classList.remove('drag-over');
-        input.files = e.dataTransfer.files;
-        input.dispatchEvent(new Event('change'));
-      });
+    if (field.required && !el.value.trim()) {
+      valid = false;
+      el.classList.add('error');
+      var msg = document.createElement('div');
+      msg.className = 'field-error';
+      msg.textContent = field.label + ' is required';
+      el.parentElement.appendChild(msg);
+    }
+  });
 
-      input.addEventListener('change', () => {
-        const existing = zone.querySelector('.file-name-display');
-        if (existing) existing.remove();
+  return valid;
+}
 
-        if (input.files.length > 0) {
-          zone.classList.add('has-file');
-          const names = Array.from(input.files).map(f => f.name).join(', ');
-          const display = document.createElement('p');
-          display.className = 'file-name-display';
-          display.textContent = names;
-          zone.appendChild(display);
-        } else {
-          zone.classList.remove('has-file');
-        }
-      });
-    });
+document.getElementById('btnNext').onclick = function() {
+  if (!validateCurrentStep()) return;
+  saveCurrentStep();
+  currentStep++;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
-    const today = new Date().toISOString().split('T')[0];
-    const dateInput = form.querySelector('input[name="signatureDate"]');
-    if (dateInput) dateInput.value = today;
+document.getElementById('btnBack').onclick = function() {
+  saveCurrentStep();
+  currentStep--;
+  renderStep();
+};
 
-    initWizard();
-  </script>
+document.getElementById('stepForm').onsubmit = function(e) {
+  e.preventDefault();
+  if (!validateCurrentStep()) return;
+  saveCurrentStep();
+  submitForm();
+};
+
+async function submitForm() {
+  var btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  var payload = Object.assign({}, formData, {
+    productId: selectedProduct.id,
+    website: document.querySelector('[name="website"]').value,
+    faxNumber: document.querySelector('[name="faxNumber"]').value,
+  });
+
+  var fd = new FormData();
+  fd.append('formData', JSON.stringify(payload));
+
+  try {
+    var res = await fetch('api/submit', { method: 'POST', body: fd });
+    var result = await res.json();
+
+    if (result.success) {
+      document.getElementById('formSection').classList.add('hidden');
+      document.getElementById('successSection').classList.remove('hidden');
+      document.getElementById('successMessage').textContent =
+        (formData.tradingName || 'Customer') + ' has been added for ' + selectedProduct.name + '.';
+    } else {
+      throw new Error(result.error || 'Submission failed');
+    }
+  } catch (err) {
+    document.getElementById('formSection').classList.add('hidden');
+    document.getElementById('errorSection').classList.remove('hidden');
+    document.getElementById('errorMessage').textContent = err.message;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Submit';
+}
+
+function retrySubmit() {
+  document.getElementById('errorSection').classList.add('hidden');
+  document.getElementById('formSection').classList.remove('hidden');
+}
+
+function resetForm() {
+  selectedProduct = null;
+  currentStep = 0;
+  formData = {};
+  if (memberId) {
+    formData.accountOwnerId = memberId;
+    formData.agentName = memberName || memberEmail;
+  }
+  document.getElementById('successSection').classList.add('hidden');
+  document.getElementById('errorSection').classList.add('hidden');
+  document.getElementById('formSection').classList.add('hidden');
+  document.getElementById('productSelect').classList.remove('hidden');
+}
+
+function esc(str) {
+  if (!str) return '';
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+init();
+</script>
 </body>
 </html>

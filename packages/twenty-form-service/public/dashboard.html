@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Earnings - Irish Payments</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ip-green: #0d9668;
+    --ip-green-dark: #0a7a54;
+    --ip-green-light: #e6f7f1;
+    --ip-bg: #f8fafb;
+    --ip-card: #ffffff;
+    --ip-text: #1a1a2e;
+    --ip-text-light: #64748b;
+    --ip-border: #e2e8f0;
+    --ip-error: #dc2626;
+    --ip-warning: #f59e0b;
+    --ip-radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--ip-bg);
+    color: var(--ip-text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+  .header { margin-bottom: 28px; }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header p { color: var(--ip-text-light); font-size: 14px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--ip-card);
+    border: 1px solid var(--ip-border);
+    border-radius: var(--ip-radius);
+    padding: 20px;
+  }
+  .stat-card .label { font-size: 13px; color: var(--ip-text-light); margin-bottom: 4px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; }
+  .stat-card .value.earned { color: var(--ip-green); }
+  .stat-card .value.pending { color: var(--ip-warning); }
+
+  .deals-card {
+    background: var(--ip-card);
+    border: 1px solid var(--ip-border);
+    border-radius: var(--ip-radius);
+    overflow: hidden;
+  }
+  .deals-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--ip-border);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ip-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--ip-border);
+    background: var(--ip-bg);
+  }
+  td {
+    padding: 12px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--ip-border);
+  }
+  tr:last-child td { border-bottom: none; }
+  .status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-active { background: var(--ip-green-light); color: var(--ip-green-dark); }
+  .status-pending { background: #fef3c7; color: #92400e; }
+  .status-signed { background: #dbeafe; color: #1e40af; }
+  .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+  .empty { text-align: center; padding: 48px; color: var(--ip-text-light); }
+  .loading { text-align: center; padding: 48px; color: var(--ip-text-light); }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--ip-border);
+    border-top-color: var(--ip-green);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-msg { text-align: center; padding: 32px; color: var(--ip-error); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1 id="pageTitle">My Earnings</h1>
+    <p id="pageSubtitle">Commission overview and deal history</p>
+  </div>
+
+  <div id="loadingState" class="loading">
+    <div class="spinner"></div>
+    Loading dashboard...
+  </div>
+
+  <div id="errorState" class="error-msg" style="display:none;"></div>
+
+  <div id="dashboardContent" style="display:none;">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Total Earned</div>
+        <div class="value earned" id="totalEarned">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Pending</div>
+        <div class="value pending" id="totalPending">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Deals</div>
+        <div class="value" id="totalDeals">-</div>
+      </div>
+    </div>
+
+    <div class="deals-card">
+      <div class="deals-header">Deal History</div>
+      <div id="dealsEmpty" class="empty" style="display:none;">No deals yet.</div>
+      <table id="dealsTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Status</th>
+            <th>Commission</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="dealsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+var params = new URLSearchParams(window.location.search);
+var memberId = params.get('memberId') || '';
+var memberName = params.get('memberName') || '';
+
+if (memberName) {
+  document.getElementById('pageSubtitle').textContent = memberName + ' — Commission overview';
+}
+
+async function loadDashboard() {
+  if (!memberId) {
+    showError('No agent ID provided. Open this page from the CRM.');
+    return;
+  }
+
+  try {
+    var res = await fetch('api/dashboard-data?memberId=' + encodeURIComponent(memberId));
+    var data = await res.json();
+
+    if (data.error) {
+      showError(data.error);
+      return;
+    }
+
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('dashboardContent').style.display = '';
+
+    document.getElementById('totalEarned').textContent = formatCurrency(data.totalEarned);
+    document.getElementById('totalPending').textContent = formatCurrency(data.totalPending);
+    document.getElementById('totalDeals').textContent = data.companies.length;
+
+    if (data.companies.length === 0) {
+      document.getElementById('dealsEmpty').style.display = '';
+      return;
+    }
+
+    document.getElementById('dealsTable').style.display = '';
+    var tbody = document.getElementById('dealsBody');
+
+    data.companies
+      .sort(function(a, b) { return new Date(b.createdAt) - new Date(a.createdAt); })
+      .forEach(function(c) {
+        var row = document.createElement('tr');
+        row.innerHTML =
+          '<td>' + esc(c.name || 'Unknown') + '</td>' +
+          '<td>' + esc(c.productType || '-') + '</td>' +
+          '<td><span class="status status-' + (c.dealStatus || 'pending').toLowerCase() + '">' +
+            esc(c.dealStatus || 'Pending') + '</span></td>' +
+          '<td>' + formatCurrency(c.commissionAmount) + '</td>' +
+          '<td>' + formatDate(c.createdAt) + '</td>';
+        tbody.appendChild(row);
+      });
+  } catch (err) {
+    showError('Failed to load dashboard. Please refresh.');
+  }
+}
+
+function showError(msg) {
+  document.getElementById('loadingState').style.display = 'none';
+  var el = document.getElementById('errorState');
+  el.textContent = msg;
+  el.style.display = '';
+}
+
+function formatCurrency(val) {
+  var num = parseFloat(val) || 0;
+  return '€' + num.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  return new Date(dateStr).toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function esc(str) {
+  if (!str) return '';
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
