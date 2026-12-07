@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - Product Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ip-green: #0d9668;
+    --ip-green-dark: #0a7a54;
+    --ip-green-light: #e6f7f1;
+    --ip-bg: #f8fafb;
+    --ip-card: #ffffff;
+    --ip-text: #1a1a2e;
+    --ip-text-light: #64748b;
+    --ip-border: #e2e8f0;
+    --ip-error: #dc2626;
+    --ip-radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: var(--ip-bg); color: var(--ip-text); line-height: 1.5; }
+  .container { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  h2 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+  h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .subtitle { color: var(--ip-text-light); font-size: 14px; margin-bottom: 24px; }
+
+  .login-card, .card {
+    background: var(--ip-card);
+    border: 1px solid var(--ip-border);
+    border-radius: var(--ip-radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--ip-border);
+    border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--ip-green); box-shadow: 0 0 0 3px rgba(13,150,104,0.1);
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+
+  .btn {
+    padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    font-family: inherit; cursor: pointer; border: none; transition: background 0.15s;
+  }
+  .btn-primary { background: var(--ip-green); color: #fff; }
+  .btn-primary:hover { background: var(--ip-green-dark); }
+  .btn-danger { background: var(--ip-error); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-secondary { background: var(--ip-bg); color: var(--ip-text); border: 1px solid var(--ip-border); }
+  .btn-secondary:hover { background: var(--ip-border); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-row-right { justify-content: flex-end; }
+
+  .product-list { margin-bottom: 24px; }
+  .product-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border: 1px solid var(--ip-border); border-radius: 8px;
+    margin-bottom: 8px; background: var(--ip-card); cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .product-item:hover { border-color: var(--ip-green); }
+  .product-item.active { border-color: var(--ip-green); background: var(--ip-green-light); }
+  .product-info h4 { font-size: 14px; font-weight: 600; }
+  .product-info span { font-size: 12px; color: var(--ip-text-light); }
+  .product-actions { display: flex; gap: 6px; }
+
+  .step-card {
+    border: 1px solid var(--ip-border); border-radius: 8px; padding: 16px;
+    margin-bottom: 12px; background: var(--ip-bg);
+  }
+  .step-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+
+  .field-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border: 1px solid var(--ip-border); border-radius: 6px; margin-bottom: 6px;
+    background: var(--ip-card); font-size: 13px;
+  }
+  .field-item .name { font-weight: 500; min-width: 120px; }
+  .field-item .type { color: var(--ip-text-light); min-width: 60px; }
+  .field-item .req { color: var(--ip-error); font-size: 11px; }
+  .field-item .spacer { flex: 1; }
+
+  .modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--ip-card); border-radius: 12px; padding: 28px; width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal h2 { margin-bottom: 16px; }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; padding: 12px 20px;
+    background: var(--ip-green); color: #fff; border-radius: 8px; font-size: 14px;
+    font-weight: 500; z-index: 200; opacity: 0; transition: opacity 0.3s;
+  }
+  .toast.show { opacity: 1; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .checkbox-row input[type="checkbox"] { width: auto; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="iframeBanner" style="display:none;background:var(--ip-green-light);border:1px solid var(--ip-green);border-radius:var(--ip-radius);padding:8px 16px;margin-bottom:16px;text-align:center;">
+    <a id="openFullTab" href="#" target="_blank" style="color:var(--ip-green-dark);font-weight:600;font-size:13px;text-decoration:none;">Open admin panel in full screen &#x2197;</a>
+  </div>
+  <h1>Product Manager</h1>
+  <p class="subtitle">Add, edit, and configure products for the agent form</p>
+
+  <div id="loginSection" class="login-card">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="adminEmail" placeholder="Enter your email">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="adminPassword" placeholder="Enter password">
+    </div>
+    <div id="loginError" style="color:var(--ip-error);font-size:13px;margin-bottom:8px;display:none;"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <div id="adminSection" class="hidden">
+    <div class="btn-row" style="margin-bottom:16px;justify-content:space-between;">
+      <button class="btn btn-primary" onclick="showNewProductModal()">+ New Product</button>
+      <button class="btn btn-secondary" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="product-list" id="productList"></div>
+
+    <div id="editorSection" class="hidden">
+      <div class="card">
+        <h2 id="editorTitle">Edit Product</h2>
+        <div class="field-row">
+          <div class="field">
+            <label>Product ID</label>
+            <input type="text" id="editId" disabled>
+          </div>
+          <div class="field">
+            <label>Name</label>
+            <input type="text" id="editName">
+          </div>
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <input type="text" id="editDescription">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Commission Type</label>
+            <select id="editCommissionType">
+              <option value="percentage">Percentage (%)</option>
+              <option value="flat">One-Off Flat Amount (EUR)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="editCommissionLabel">Commission Rate (%)</label>
+            <input type="text" id="editCommission">
+          </div>
+          <div class="field">
+            <label>Sign Template ID (optional)</label>
+            <input type="text" id="editTemplateId" placeholder="e.g. 2">
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h3 style="margin:0;">Form Steps</h3>
+            <button class="btn btn-secondary btn-sm" onclick="addStep()">+ Add Step</button>
+          </div>
+          <div id="stepsContainer"></div>
+        </div>
+
+        <div class="btn-row btn-row-right" style="margin-top:20px;">
+          <button class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="newProductModal">
+  <div class="modal">
+    <h2>New Product</h2>
+    <div class="field">
+      <label>Product ID (lowercase, no spaces)</label>
+      <input type="text" id="newId" placeholder="e.g. epos-lite">
+    </div>
+    <div class="field">
+      <label>Product Name</label>
+      <input type="text" id="newName" placeholder="e.g. EPOS Lite">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <input type="text" id="newDescription" placeholder="Short description">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Commission Type</label>
+        <select id="newCommissionType">
+          <option value="percentage">Percentage (%)</option>
+          <option value="flat">One-Off Flat (EUR)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Commission Value</label>
+        <input type="text" id="newCommission" placeholder="e.g. 10">
+      </div>
+    </div>
+    <div class="btn-row btn-row-right">
+      <button class="btn btn-secondary" onclick="closeNewProductModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createProduct()">Create</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="fieldModal">
+  <div class="modal">
+    <h2 id="fieldModalTitle">Add Field</h2>
+    <div class="field">
+      <label>Field Name (camelCase, used as form key)</label>
+      <input type="text" id="fieldName" placeholder="e.g. businessType">
+    </div>
+    <div class="field">
+      <label>Label (shown to agent)</label>
+      <input type="text" id="fieldLabel" placeholder="e.g. Business Type">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Type</label>
+        <select id="fieldType">
+          <option value="text">Text</option>
+          <option value="email">Email</option>
+          <option value="tel">Phone</option>
+          <option value="number">Number</option>
+          <option value="select">Dropdown</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>CRM Field (optional)</label>
+        <input type="text" id="fieldCrmField" placeholder="e.g. industrySector">
+      </div>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="fieldRequired">
+      <label for="fieldRequired">Required</label>
+    </div>
+    <div class="field" id="optionsField">
+      <label>Options (one per line, for dropdown type)</label>
+      <textarea id="fieldOptions" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+    </div>
+    <div class="field">
+      <label>Placeholder (optional)</label>
+      <input type="text" id="fieldPlaceholder" placeholder="e.g. Enter value...">
+    </div>
+    <div class="btn-row btn-row-right">
+      <button class="btn btn-secondary" onclick="closeFieldModal()">Cancel</button>
+      <button class="btn btn-primary" id="fieldModalSave" onclick="saveField()">Add Field</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var authToken = '';
+var allProducts = [];
+var editingProduct = null;
+var editingStepIndex = -1;
+var editingFieldIndex = -1;
+
+async function login() {
+  var email = document.getElementById('adminEmail').value;
+  var pw = document.getElementById('adminPassword').value;
+  var errEl = document.getElementById('loginError');
+  errEl.style.display = 'none';
+  if (!email || !pw) { errEl.textContent = 'Email and password required'; errEl.style.display = ''; return; }
+  try {
+    var res = await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pw }) });
+    if (!res.ok) { var err = await res.json().catch(function() { return {}; }); errEl.textContent = err.error || 'Login failed'; errEl.style.display = ''; return; }
+    var data = await res.json();
+    authToken = data.token;
+    loadProducts();
+  } catch (e) { errEl.textContent = 'Connection error'; errEl.style.display = ''; }
+}
+
+document.getElementById('adminEmail').addEventListener('keydown', function(e) { if (e.key === 'Enter') login(); });
+document.getElementById('adminPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') login(); });
+
+async function api(method, path, body) {
+  var opts = { method, headers: { 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  var res = await fetch('api/admin' + path, opts);
+  if (res.status === 401 || res.status === 403) {
+    toast('Session expired', true);
+    logout();
+    throw new Error('Auth failed');
+  }
+  return res.json();
+}
+
+async function loadProducts() {
+  try {
+    allProducts = await api('GET', '/products');
+    document.getElementById('loginSection').classList.add('hidden');
+    document.getElementById('adminSection').classList.remove('hidden');
+    renderProductList();
+  } catch (e) {}
+}
+
+function renderProductList() {
+  var list = document.getElementById('productList');
+  list.innerHTML = '';
+  allProducts.forEach(function(p) {
+    var div = document.createElement('div');
+    div.className = 'product-item' + (editingProduct && editingProduct.id === p.id ? ' active' : '');
+    div.innerHTML =
+      '<div class="product-info">' +
+        '<h4>' + esc(p.name) + '</h4>' +
+        '<span>' + esc(p.id) + ' &middot; Commission: ' + (p.commissionType === 'flat' ? '€' + esc(p.commissionRate || '0') : esc(p.commissionRate || '0') + '%') + ' &middot; ' +
+        (p.steps ? p.steps.length : 0) + ' steps</span>' +
+      '</div>' +
+      '<div class="product-actions">' +
+        '<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();editProduct(\'' + p.id + '\')">Edit</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteProduct(\'' + p.id + '\')">Delete</button>' +
+      '</div>';
+    div.onclick = function() { editProduct(p.id); };
+    list.appendChild(div);
+  });
+}
+
+function editProduct(id) {
+  var p = allProducts.find(function(x) { return x.id === id; });
+  if (!p) return;
+  editingProduct = JSON.parse(JSON.stringify(p));
+  document.getElementById('editorSection').classList.remove('hidden');
+  document.getElementById('editorTitle').textContent = 'Edit: ' + p.name;
+  document.getElementById('editId').value = p.id;
+  document.getElementById('editName').value = p.name || '';
+  document.getElementById('editDescription').value = p.description || '';
+  document.getElementById('editCommissionType').value = p.commissionType || 'percentage';
+  document.getElementById('editCommission').value = p.commissionRate || '';
+  updateCommissionLabel();
+  document.getElementById('editTemplateId').value = p.templateId || '';
+  renderSteps();
+  renderProductList();
+}
+
+function cancelEdit() {
+  editingProduct = null;
+  document.getElementById('editorSection').classList.add('hidden');
+  renderProductList();
+}
+
+function renderSteps() {
+  var container = document.getElementById('stepsContainer');
+  container.innerHTML = '';
+  if (!editingProduct.steps) editingProduct.steps = [];
+
+  editingProduct.steps.forEach(function(step, si) {
+    var card = document.createElement('div');
+    card.className = 'step-card';
+
+    var header = document.createElement('div');
+    header.className = 'step-header';
+    header.innerHTML =
+      '<input type="text" value="' + esc(step.title) + '" style="font-weight:600;font-size:14px;border:1px solid var(--ip-border);border-radius:6px;padding:4px 8px;width:200px;" ' +
+        'onchange="updateStepTitle(' + si + ',this.value)">' +
+      '<div style="display:flex;gap:6px;">' +
+        '<button class="btn btn-secondary btn-sm" onclick="addFieldToStep(' + si + ')">+ Field</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="removeStep(' + si + ')">Remove</button>' +
+      '</div>';
+    card.appendChild(header);
+
+    if (step.fields && step.fields.length > 0) {
+      step.fields.forEach(function(field, fi) {
+        var item = document.createElement('div');
+        item.className = 'field-item';
+        item.innerHTML =
+          '<span class="name">' + esc(field.label) + '</span>' +
+          '<span class="type">' + esc(field.type || 'text') + '</span>' +
+          (field.required ? '<span class="req">required</span>' : '') +
+          (field.crmField ? '<span style="color:var(--ip-text-light);font-size:11px;">' + esc(field.crmField) + '</span>' : '') +
+          '<span class="spacer"></span>' +
+          '<button class="btn btn-secondary btn-sm" onclick="editField(' + si + ',' + fi + ')">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="removeField(' + si + ',' + fi + ')">X</button>';
+        card.appendChild(item);
+      });
+    } else {
+      card.innerHTML += '<div style="color:var(--ip-text-light);font-size:13px;padding:8px;">No fields yet. Click "+ Field" to add.</div>';
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function updateStepTitle(stepIndex, value) {
+  editingProduct.steps[stepIndex].title = value;
+}
+
+function addStep() {
+  if (!editingProduct) return;
+  editingProduct.steps.push({ title: 'New Step', fields: [] });
+  renderSteps();
+}
+
+function removeStep(si) {
+  if (!confirm('Remove this step and all its fields?')) return;
+  editingProduct.steps.splice(si, 1);
+  renderSteps();
+}
+
+function addFieldToStep(si) {
+  editingStepIndex = si;
+  editingFieldIndex = -1;
+  document.getElementById('fieldModalTitle').textContent = 'Add Field';
+  document.getElementById('fieldModalSave').textContent = 'Add Field';
+  document.getElementById('fieldName').value = '';
+  document.getElementById('fieldLabel').value = '';
+  document.getElementById('fieldType').value = 'text';
+  document.getElementById('fieldCrmField').value = '';
+  document.getElementById('fieldRequired').checked = false;
+  document.getElementById('fieldOptions').value = '';
+  document.getElementById('fieldPlaceholder').value = '';
+  document.getElementById('fieldModal').classList.add('show');
+}
+
+function editField(si, fi) {
+  editingStepIndex = si;
+  editingFieldIndex = fi;
+  var field = editingProduct.steps[si].fields[fi];
+  document.getElementById('fieldModalTitle').textContent = 'Edit Field';
+  document.getElementById('fieldModalSave').textContent = 'Update Field';
+  document.getElementById('fieldName').value = field.name || '';
+  document.getElementById('fieldLabel').value = field.label || '';
+  document.getElementById('fieldType').value = field.type || 'text';
+  document.getElementById('fieldCrmField').value = field.crmField || '';
+  document.getElementById('fieldRequired').checked = !!field.required;
+  document.getElementById('fieldOptions').value = (field.options || []).join('\n');
+  document.getElementById('fieldPlaceholder').value = field.placeholder || '';
+  document.getElementById('fieldModal').classList.add('show');
+}
+
+function closeFieldModal() {
+  document.getElementById('fieldModal').classList.remove('show');
+}
+
+function saveField() {
+  var field = {
+    name: document.getElementById('fieldName').value.trim(),
+    label: document.getElementById('fieldLabel').value.trim(),
+    type: document.getElementById('fieldType').value,
+  };
+  if (!field.name || !field.label) { toast('Name and label required', true); return; }
+
+  if (document.getElementById('fieldRequired').checked) field.required = true;
+  var crmField = document.getElementById('fieldCrmField').value.trim();
+  if (crmField) field.crmField = crmField;
+  var placeholder = document.getElementById('fieldPlaceholder').value.trim();
+  if (placeholder) field.placeholder = placeholder;
+  if (field.type === 'select') {
+    var options = document.getElementById('fieldOptions').value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+    if (options.length > 0) field.options = options;
+  }
+
+  if (editingFieldIndex === -1) {
+    editingProduct.steps[editingStepIndex].fields.push(field);
+  } else {
+    editingProduct.steps[editingStepIndex].fields[editingFieldIndex] = field;
+  }
+
+  closeFieldModal();
+  renderSteps();
+}
+
+function removeField(si, fi) {
+  editingProduct.steps[si].fields.splice(fi, 1);
+  renderSteps();
+}
+
+async function saveProduct() {
+  var updated = {
+    name: document.getElementById('editName').value.trim(),
+    description: document.getElementById('editDescription').value.trim(),
+    commissionType: document.getElementById('editCommissionType').value,
+    commissionRate: document.getElementById('editCommission').value.trim(),
+    steps: editingProduct.steps,
+  };
+  var tid = document.getElementById('editTemplateId').value.trim();
+  if (tid) updated.templateId = parseInt(tid) || tid;
+
+  try {
+    await api('PUT', '/products/' + editingProduct.id, updated);
+    toast('Product saved');
+    await loadProducts();
+    editProduct(editingProduct.id);
+  } catch (e) {
+    toast('Save failed', true);
+  }
+}
+
+async function deleteProduct(id) {
+  var p = allProducts.find(function(x) { return x.id === id; });
+  if (!confirm('Delete "' + (p ? p.name : id) + '"? This cannot be undone.')) return;
+  try {
+    await api('DELETE', '/products/' + id);
+    toast('Product deleted');
+    if (editingProduct && editingProduct.id === id) cancelEdit();
+    await loadProducts();
+  } catch (e) {
+    toast('Delete failed', true);
+  }
+}
+
+function showNewProductModal() {
+  document.getElementById('newId').value = '';
+  document.getElementById('newName').value = '';
+  document.getElementById('newDescription').value = '';
+  document.getElementById('newCommission').value = '';
+  document.getElementById('newProductModal').classList.add('show');
+}
+
+function closeNewProductModal() {
+  document.getElementById('newProductModal').classList.remove('show');
+}
+
+async function createProduct() {
+  var product = {
+    id: document.getElementById('newId').value.trim().toLowerCase().replace(/\s+/g, '-'),
+    name: document.getElementById('newName').value.trim(),
+    description: document.getElementById('newDescription').value.trim(),
+    commissionType: document.getElementById('newCommissionType').value,
+    commissionRate: document.getElementById('newCommission').value.trim(),
+    steps: [{ title: 'Business Details', fields: [
+      { name: 'tradingName', label: 'Trading Name', type: 'text', required: true, crmField: 'name' },
+      { name: 'businessAddress', label: 'Business Address', type: 'text', required: true, crmField: 'address.addressStreet1' },
+      { name: 'sellerEmail', label: 'Business Email', type: 'email', required: true, crmField: 'sellerEmail' },
+    ]}, { title: 'Primary Contact', fields: [
+      { name: 'signatoryName', label: 'Contact Name', type: 'text', required: true },
+      { name: 'email', label: 'Contact Email', type: 'email', required: true },
+      { name: 'phone', label: 'Phone Number', type: 'tel', required: true },
+    ]}],
+  };
+  if (!product.id || !product.name) { toast('ID and name required', true); return; }
+
+  try {
+    await api('POST', '/products', product);
+    toast('Product created');
+    closeNewProductModal();
+    await loadProducts();
+    editProduct(product.id);
+  } catch (e) {
+    toast(e.message || 'Create failed', true);
+  }
+}
+
+function toast(msg, isError) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = isError ? 'var(--ip-error)' : 'var(--ip-green)';
+  el.classList.add('show');
+  setTimeout(function() { el.classList.remove('show'); }, 2500);
+}
+
+function esc(str) {
+  if (!str) return '';
+  var div = document.createElement('div');
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+document.getElementById('fieldType').addEventListener('change', function() {
+  document.getElementById('optionsField').style.display = this.value === 'select' ? '' : 'none';
+});
+
+function updateCommissionLabel() {
+  var type = document.getElementById('editCommissionType').value;
+  document.getElementById('editCommissionLabel').textContent =
+    type === 'flat' ? 'Commission Amount (EUR)' : 'Commission Rate (%)';
+}
+document.getElementById('editCommissionType').addEventListener('change', updateCommissionLabel);
+
+function logout() {
+  authToken = '';
+  allProducts = [];
+  editingProduct = null;
+  document.getElementById('adminSection').classList.add('hidden');
+  document.getElementById('editorSection').classList.add('hidden');
+  document.getElementById('loginSection').classList.remove('hidden');
+  document.getElementById('adminEmail').value = '';
+  document.getElementById('adminPassword').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('productList').innerHTML = '';
+  toast('Logged out');
+}
+
+if (window !== window.top) {
+  var banner = document.getElementById('iframeBanner');
+  var link = document.getElementById('openFullTab');
+  banner.style.display = '';
+  link.href = window.location.href;
+}
+</script>
+</body>
+</html>

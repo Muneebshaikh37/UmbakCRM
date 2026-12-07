@@ -1,3 +1,4 @@
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { ManagedIframe } from '@/media-access/components/ManagedIframe';
 import { useWorkspaceIframeMediaPermissions } from '@/media-access/hooks/useWorkspaceIframeMediaPermissions';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
@@ -6,10 +7,11 @@ import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { PageLayoutWidgetNoDataDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
 import { styled } from '@linaria/react';
-import { useState } from 'react';
+import { useAtomValue } from 'jotai';
+import { useMemo, useState } from 'react';
 import { MEDIA_CAPABILITIES } from 'twenty-shared/constants';
-import { getSafeUrl, isDefined, isHttpUrl } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { getSafeUrl, isDefined, isHttpUrl } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div<{ $isEditMode: boolean }>`
@@ -65,6 +67,7 @@ export const IframeWidget = ({ widget }: IframeWidgetProps) => {
   const iframeMediaPermissions = useWorkspaceIframeMediaPermissions();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
   const isWorkspaceWidget = getIsMetadataItemCustom(widget);
+  const currentWorkspaceMember = useAtomValue(currentWorkspaceMemberState);
 
   const configuration = widget.configuration;
 
@@ -76,6 +79,24 @@ export const IframeWidget = ({ widget }: IframeWidgetProps) => {
 
   const url = configuration.url;
   const title = widget.title;
+
+  const resolvedUrl = useMemo(() => {
+    if (!isDefined(url)) return url;
+
+    const hasPlaceholders = url.includes('{{member');
+    if (!hasPlaceholders) return url;
+
+    const memberId = currentWorkspaceMember?.id ?? '';
+    const memberEmail = currentWorkspaceMember?.userEmail ?? '';
+    const memberName = isDefined(currentWorkspaceMember?.name)
+      ? `${currentWorkspaceMember.name.firstName} ${currentWorkspaceMember.name.lastName}`.trim()
+      : '';
+
+    return url
+      .replace(/\{\{memberId\}\}/g, encodeURIComponent(memberId))
+      .replace(/\{\{memberEmail\}\}/g, encodeURIComponent(memberEmail))
+      .replace(/\{\{memberName\}\}/g, encodeURIComponent(memberName));
+  }, [url, currentWorkspaceMember]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -89,7 +110,7 @@ export const IframeWidget = ({ widget }: IframeWidgetProps) => {
     setHasError(true);
   };
 
-  const safeUrl = isDefined(url) ? getSafeUrl(url) : undefined;
+  const safeUrl = isDefined(resolvedUrl) ? getSafeUrl(resolvedUrl) : undefined;
   const hasHttpUrl = isDefined(safeUrl) && isHttpUrl(safeUrl);
 
   if (hasError || !hasHttpUrl) {

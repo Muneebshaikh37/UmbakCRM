@@ -26,7 +26,7 @@ app.use(helmet({
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean);
 app.use(cors({
   origin: ALLOWED_ORIGINS.length > 0 ? ALLOWED_ORIGINS : false,
-  methods: ['GET', 'POST'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
 }));
 
 const submitLimiter = rateLimit({
@@ -41,8 +41,42 @@ const upload = multer({ dest: '/tmp/uploads/', limits: { fileSize: 10 * 1024 * 1
 
 const TWENTY_API_URL = process.env.TWENTY_API_URL || 'http://twenty-server:3000/api';
 const TWENTY_API_KEY = process.env.TWENTY_API_KEY;
+const SIGN_INTEGRATION_URL = process.env.SIGN_INTEGRATION_URL || 'http://twenty-sign-bridge:4001';
 const PORT = process.env.PORT || 4000;
-const BASE_PATH = (process.env.BASE_PATH || '/').replace(/\/+$/, '') || '/';
+
+const PRODUCTS_FILE = path.join(__dirname, 'products.json');
+let products = JSON.parse(fs.readFileSync(PRODUCTS_FILE, 'utf8'));
+
+function saveProducts() {
+  fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(products, null, 2) + '\n');
+}
+
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@irishpayments.ie';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin';
+
+const crypto = require('crypto');
+const adminSessions = new Map();
+
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many login attempts. Try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+function requireAdmin(req, res, next) {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token || !adminSessions.has(token)) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  const session = adminSessions.get(token);
+  if (Date.now() - session.created > 8 * 60 * 60 * 1000) {
+    adminSessions.delete(token);
+    return res.status(401).json({ error: 'Session expired' });
+  }
+  next();
+}
 
 const FILE_FIELDS = [
   { name: 'docId', maxCount: 1 },
@@ -54,19 +88,127 @@ const FILE_FIELDS = [
   { name: 'docMenu', maxCount: 5 },
 ];
 
-const router = express.Router();
-router.use(express.json());
+const formRouter = express.Router();
+formRouter.use(express.json());
 
-const basePath = BASE_PATH.endsWith('/') ? BASE_PATH : BASE_PATH + '/';
-router.get('/', (_req, res) => {
+const formBasePath = '/form/';
+formRouter.get('/', (_req, res) => {
   const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
-  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${basePath}">`));
+  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${formBasePath}">`));
 });
-router.use(express.static(path.join(__dirname, 'public')));
+formRouter.get('/dashboard', (_req, res) => {
+  const html = fs.readFileSync(path.join(__dirname, 'public', 'dashboard.html'), 'utf8');
+  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${formBasePath}">`));
+});
+formRouter.use(express.static(path.join(__dirname, 'public')));
 
-router.get('/health', (_req, res) => res.json({ status: 'ok' }));
+const builderRouter = express.Router();
+builderRouter.use(express.json());
 
-router.post('/api/submit', submitLimiter, upload.fields(FILE_FIELDS), async (req, res) => {
+const builderBasePath = '/formbuilder/';
+builderRouter.get('/', (_req, res) => {
+  const html = fs.readFileSync(path.join(__dirname, 'public', 'admin.html'), 'utf8');
+  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${builderBasePath}">`));
+});
+builderRouter.use(express.static(path.join(__dirname, 'public')));
+
+builderRouter.post('/api/login', adminLimiter, (req, res) => {
+  const { email, password } = req.body;
+  if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(token, { email, created: Date.now() });
+  res.json({ token, email });
+});
+
+formRouter.get('/health', (_req, res) => res.json({ status: 'ok' }));
+builderRouter.get('/health', (_req, res) => res.json({ status: 'ok' }));
+
+builderRouter.get('/api/admin/products', requireAdmin, (_req, res) => {
+  res.json(products);
+});
+
+builderRouter.post('/api/admin/products', requireAdmin, (req, res) => {
+  const product = req.body;
+  if (!product.id || !product.name) {
+    return res.status(400).json({ error: 'id and name required' });
+  }
+  if (products.find(p => p.id === product.id)) {
+    return res.status(409).json({ error: 'Product ID already exists' });
+  }
+  product.steps = product.steps || [];
+  products.push(product);
+  saveProducts();
+  res.json({ success: true, product });
+});
+
+builderRouter.put('/api/admin/products/:id', requireAdmin, (req, res) => {
+  const index = products.findIndex(p => p.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: 'Product not found' });
+  products[index] = { ...products[index], ...req.body, id: req.params.id };
+  saveProducts();
+  res.json({ success: true, product: products[index] });
+});
+
+builderRouter.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
+  const index = products.findIndex(p => p.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: 'Product not found' });
+  products.splice(index, 1);
+  saveProducts();
+  res.json({ success: true });
+});
+
+formRouter.get('/api/products', (_req, res) => {
+  res.json(products.map(({ id, name, description, icon, commissionRate, commissionType, steps }) => ({
+    id, name, description, icon, commissionRate, commissionType,
+    stepTitles: steps.map(s => s.title),
+  })));
+});
+
+formRouter.get('/api/products/:id', (req, res) => {
+  const product = products.find(p => p.id === req.params.id);
+  if (!product) return res.status(404).json({ error: 'Product not found' });
+  res.json(product);
+});
+
+formRouter.get('/api/dashboard-data', async (req, res) => {
+  try {
+    const { memberId } = req.query;
+    if (!memberId) return res.status(400).json({ error: 'memberId required' });
+
+    const result = await graphql(
+      `query AgentCompanies($filter: CompanyFilterInput) {
+        companies(filter: $filter) {
+          edges {
+            node {
+              id name createdAt
+              productType dealStatus dealValue
+              commissionRate commissionAmount
+              accountOwner { id name { firstName lastName } }
+            }
+          }
+        }
+      }`,
+      { filter: { accountOwnerId: { eq: memberId } } }
+    );
+
+    const companies = (result.companies.edges || []).map(e => e.node);
+    const totalEarned = companies
+      .filter(c => c.dealStatus === 'Active')
+      .reduce((sum, c) => sum + (parseFloat(c.commissionAmount) || 0), 0);
+    const totalPending = companies
+      .filter(c => c.dealStatus === 'Pending' || c.dealStatus === 'Signed')
+      .reduce((sum, c) => sum + (parseFloat(c.commissionAmount) || 0), 0);
+
+    res.json({ companies, totalEarned, totalPending });
+  } catch (err) {
+    console.error('Dashboard data error:', err.message);
+    res.status(500).json({ error: 'Failed to load dashboard data' });
+  }
+});
+
+formRouter.post('/api/submit', submitLimiter, upload.fields(FILE_FIELDS), async (req, res) => {
   try {
     if (!TWENTY_API_KEY) {
       return res.status(500).json({ error: 'Server not configured' });
@@ -77,9 +219,14 @@ router.post('/api/submit', submitLimiter, upload.fields(FILE_FIELDS), async (req
     if (data.website || data.faxNumber) {
       return res.json({ success: true, companyId: 'ok', personId: 'ok' });
     }
-    const companyId = await createCompany(data);
+
+    const productConfig = data.productId
+      ? products.find(p => p.id === data.productId)
+      : null;
+
+    const companyId = await createCompany(data, productConfig);
     const personId = await createPerson(data, companyId);
-    await createApplicationNote(data, companyId);
+    await createApplicationNote(data, companyId, productConfig);
 
     if (req.files) {
       const uploadedFiles = [];
@@ -92,6 +239,21 @@ router.post('/api/submit', submitLimiter, upload.fields(FILE_FIELDS), async (req
       }
       if (uploadedFiles.length > 0) {
         await updateCompanyDocuments(companyId, uploadedFiles);
+      }
+    }
+
+    if (productConfig && productConfig.templateId) {
+      try {
+        await fetch(`${SIGN_INTEGRATION_URL}/api/send`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            template_id: productConfig.templateId,
+            company_id: companyId,
+          }),
+        });
+      } catch (signErr) {
+        console.error('Contract signing trigger failed:', signErr.message);
       }
     }
 
@@ -134,31 +296,40 @@ async function graphql(query, variables, endpoint = 'graphql') {
   return json.data;
 }
 
-async function createCompany(data) {
+async function createCompany(data, productConfig) {
+  const input = {
+    name: data.tradingName || 'Unknown Company',
+    domainName: { primaryLinkUrl: '', primaryLinkLabel: data.ltdName || '' },
+    address: { addressStreet1: data.businessAddress || '' },
+    croNumber: data.croNumber || '',
+    vatNumber: data.vatNumber || '',
+    industrySector: data.industrySector || '',
+    industrySubcategory: data.industrySubcategory || '',
+    sellerEmail: data.sellerEmail || '',
+    numberOfLocations: data.numberOfLocations || '',
+    usersPerLocation: data.usersPerLocation || '',
+    hardwareRequirement: data.hardwareRequirement || '',
+    paymentProcessing: data.paymentProcessing || '',
+    preferredOs: data.preferredOS || '',
+    softwareRequirement: data.softwareRequirement || '',
+    softwareLicence: data.softwareLicence || '',
+    installationCost: data.installationCost || '',
+  };
+
+  if (data.accountOwnerId) {
+    input.accountOwnerId = data.accountOwnerId;
+  }
+  if (productConfig) {
+    input.productType = productConfig.name;
+    input.commissionRate = productConfig.commissionRate;
+    input.dealStatus = 'Pending';
+  }
+
   const result = await graphql(
     `mutation CreateCompany($input: CompanyCreateInput!) {
       createCompany(data: $input) { id }
     }`,
-    {
-      input: {
-        name: data.tradingName || 'Unknown Company',
-        domainName: { primaryLinkUrl: '', primaryLinkLabel: data.ltdName || '' },
-        address: { addressStreet1: data.businessAddress || '' },
-        croNumber: data.croNumber || '',
-        vatNumber: data.vatNumber || '',
-        industrySector: data.industrySector || '',
-        industrySubcategory: data.industrySubcategory || '',
-        sellerEmail: data.sellerEmail || '',
-        numberOfLocations: data.numberOfLocations || '',
-        usersPerLocation: data.usersPerLocation || '',
-        hardwareRequirement: data.hardwareRequirement || '',
-        paymentProcessing: data.paymentProcessing || '',
-        preferredOs: data.preferredOS || '',
-        softwareRequirement: data.softwareRequirement || '',
-        softwareLicence: data.softwareLicence || '',
-        installationCost: data.installationCost || '',
-      },
-    }
+    { input }
   );
   return result.createCompany.id;
 }
@@ -189,8 +360,16 @@ async function createPerson(data, companyId) {
   return result.createPerson.id;
 }
 
-async function createApplicationNote(data, companyId) {
+async function createApplicationNote(data, companyId, productConfig) {
   const sections = [];
+
+  if (productConfig) {
+    sections.push(buildSection('Product', [
+      ['Product Type', productConfig.name],
+      ['Commission Rate', productConfig.commissionRate ? `${productConfig.commissionRate}%` : null],
+      ['Agent', data.agentName || null],
+    ]));
+  }
 
   sections.push(buildSection('Location Contact', [
     ['Contact Name', data.locationContactName],
@@ -207,7 +386,8 @@ async function createApplicationNote(data, companyId) {
   ]));
 
   const body = sections.filter(Boolean).join('\n\n');
-  const title = `IrishPayments Application - ${data.tradingName || 'New Applicant'}`;
+  const productLabel = productConfig ? productConfig.name : 'Application';
+  const title = `IrishPayments ${productLabel} - ${data.tradingName || 'New Applicant'}`;
 
   await createNoteForCompany(companyId, title, body);
 }
@@ -298,12 +478,13 @@ function cleanupAllFiles(filesMap) {
   }
 }
 
-app.use(BASE_PATH, router);
+app.use('/form', formRouter);
+app.use('/formbuilder', builderRouter);
 
-if (BASE_PATH !== '/') {
-  app.get('/', (_req, res) => res.redirect(BASE_PATH));
-}
+app.get('/', (_req, res) => res.redirect('/form'));
 
 app.listen(PORT, () => {
-  console.log(`Form service running on port ${PORT} at ${BASE_PATH}`);
+  console.log(`Form service running on port ${PORT}`);
+  console.log(`  /form        - customer form (public)`);
+  console.log(`  /formbuilder - product admin (login required)`);
 });

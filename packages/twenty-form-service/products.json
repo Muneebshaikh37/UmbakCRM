@@ -1,0 +1,169 @@
+[
+  {
+    "id": "epos",
+    "name": "EPOS System",
+    "description": "Complete point-of-sale system with hardware, software and installation",
+    "icon": "monitor",
+    "templateId": 2,
+    "commissionRate": "12",
+    "steps": [
+      {
+        "title": "Business Details",
+        "fields": [
+          { "name": "tradingName", "label": "Trading Name", "type": "text", "required": true, "crmField": "name" },
+          { "name": "ltdName", "label": "Registered / Ltd Name", "type": "text", "crmField": "domainName.primaryLinkLabel" },
+          { "name": "croNumber", "label": "CRO Number", "type": "text", "crmField": "croNumber" },
+          { "name": "vatNumber", "label": "VAT Number", "type": "text", "crmField": "vatNumber" },
+          { "name": "businessAddress", "label": "Business Address", "type": "text", "required": true, "crmField": "address.addressStreet1" },
+          { "name": "industrySector", "label": "Industry Sector", "type": "select", "crmField": "industrySector", "options": ["Restaurant", "Cafe", "Pub / Bar", "Retail", "Takeaway", "Hotel", "Salon / Spa", "Other"] },
+          { "name": "sellerEmail", "label": "Business Email", "type": "email", "required": true, "crmField": "sellerEmail" }
+        ]
+      },
+      {
+        "title": "System Requirements",
+        "fields": [
+          { "name": "hardwareRequirement", "label": "Hardware Requirement", "type": "select", "crmField": "hardwareRequirement", "options": ["Full EPOS Terminal", "Tablet POS", "Self-Service Kiosk", "Kitchen Display", "Multiple Terminals"] },
+          { "name": "softwareRequirement", "label": "Software Requirement", "type": "select", "crmField": "softwareRequirement", "options": ["Standard POS", "POS + Inventory", "POS + Table Management", "POS + Online Ordering", "Full Suite"] },
+          { "name": "softwareLicence", "label": "Software Licence", "type": "select", "crmField": "softwareLicence", "options": ["Monthly", "Annual", "One-Time Purchase"] },
+          { "name": "preferredOS", "label": "Preferred OS", "type": "select", "crmField": "preferredOs", "options": ["Android", "iOS / iPad", "Windows", "No Preference"] },
+          { "name": "paymentProcessing", "label": "Payment Processing", "type": "select", "crmField": "paymentProcessing", "options": ["Integrated Card Terminal", "Standalone Terminal", "Not Required"] },
+          { "name": "numberOfLocations", "label": "Number of Locations", "type": "select", "crmField": "numberOfLocations", "options": ["1", "2", "3", "4", "5+"] },
+          { "name": "usersPerLocation", "label": "Users Per Location", "type": "select", "crmField": "usersPerLocation", "options": ["1", "2-3", "4-5", "6-10", "10+"] },
+          { "name": "installationCost", "label": "Installation Budget", "type": "text", "crmField": "installationCost", "placeholder": "e.g. 2000" }
+        ]
+      },
+      {
+        "title": "Primary Contact",
+        "fields": [
+          { "name": "signatoryName", "label": "Contact Name", "type": "text", "required": true },
+          { "name": "email", "label": "Contact Email", "type": "email", "required": true },
+          { "name": "phone", "label": "Phone Number", "type": "tel", "required": true },
+          { "name": "jobTitle", "label": "Job Title", "type": "text" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "terminals",
+    "name": "Payment Terminals",
+    "description": "Card payment terminal solutions for your business",
+    "icon": "credit-card",
+    "commissionRate": "8",
+    "steps": [
+      {
+        "title": "Business Details",
+        "fields": [
+          { "name": "tradingName", "label": "Trading Name", "type": "text", "required": true, "crmField": "name" },
+          { "name": "ltdName", "label": "Registered / Ltd Name", "type": "text", "crmField": "domainName.primaryLinkLabel" },
+          { "name": "croNumber", "label": "CRO Number", "type": "text", "crmField": "croNumber" },
+          { "name": "vatNumber", "label": "VAT Number", "type": "text", "crmField": "vatNumber" },
+          { "name": "businessAddress", "label": "Business Address", "type": "text", "required": true, "crmField": "address.addressStreet1" },
+          { "name": "industrySector", "label": "Industry Sector", "type": "select", "crmField": "industrySector", "options": ["Restaurant", "Cafe", "Pub / Bar", "Retail", "Takeaway", "Hotel", "Salon / Spa", "Other"] },
+          { "name": "sellerEmail", "label": "Business Email", "type": "email", "required": true, "crmField": "sellerEmail" }
+        ]
+      },
+      {
+        "title": "Terminal Requirements",
+        "fields": [
+          { "name": "hardwareRequirement", "label": "Terminal Type", "type": "select", "crmField": "hardwareRequirement", "options": ["Countertop", "Portable (WiFi)", "Mobile (4G/SIM)", "Android Smart Terminal", "PIN on Mobile"] },
+          { "name": "paymentProcessing", "label": "Processing Provider", "type": "select", "crmField": "paymentProcessing", "options": ["AIB Merchant Services", "BOI Payment Acceptance", "Elavon", "Stripe Terminal", "Other / No Preference"] },
+          { "name": "numberOfLocations", "label": "Number of Terminals", "type": "select", "crmField": "numberOfLocations", "options": ["1", "2", "3", "4", "5+"] },
+          { "name": "installationCost", "label": "Budget", "type": "text", "crmField": "installationCost", "placeholder": "e.g. 500" }
+        ]
+      },
+      {
+        "title": "Primary Contact",
+        "fields": [
+          { "name": "signatoryName", "label": "Contact Name", "type": "text", "required": true },
+          { "name": "email", "label": "Contact Email", "type": "email", "required": true },
+          { "name": "phone", "label": "Phone Number", "type": "tel", "required": true },
+          { "name": "jobTitle", "label": "Job Title", "type": "text" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "epos-terminals",
+    "name": "EPOS + Payment Terminals",
+    "description": "Complete EPOS system with integrated payment terminal",
+    "icon": "package",
+    "templateId": 2,
+    "commissionRate": "15",
+    "steps": [
+      {
+        "title": "Business Details",
+        "fields": [
+          { "name": "tradingName", "label": "Trading Name", "type": "text", "required": true, "crmField": "name" },
+          { "name": "ltdName", "label": "Registered / Ltd Name", "type": "text", "crmField": "domainName.primaryLinkLabel" },
+          { "name": "croNumber", "label": "CRO Number", "type": "text", "crmField": "croNumber" },
+          { "name": "vatNumber", "label": "VAT Number", "type": "text", "crmField": "vatNumber" },
+          { "name": "businessAddress", "label": "Business Address", "type": "text", "required": true, "crmField": "address.addressStreet1" },
+          { "name": "industrySector", "label": "Industry Sector", "type": "select", "crmField": "industrySector", "options": ["Restaurant", "Cafe", "Pub / Bar", "Retail", "Takeaway", "Hotel", "Salon / Spa", "Other"] },
+          { "name": "sellerEmail", "label": "Business Email", "type": "email", "required": true, "crmField": "sellerEmail" }
+        ]
+      },
+      {
+        "title": "EPOS Requirements",
+        "fields": [
+          { "name": "hardwareRequirement", "label": "EPOS Hardware", "type": "select", "crmField": "hardwareRequirement", "options": ["Full EPOS Terminal", "Tablet POS", "Self-Service Kiosk", "Multiple Terminals"] },
+          { "name": "softwareRequirement", "label": "Software Package", "type": "select", "crmField": "softwareRequirement", "options": ["Standard POS", "POS + Inventory", "POS + Table Management", "POS + Online Ordering", "Full Suite"] },
+          { "name": "softwareLicence", "label": "Licence Type", "type": "select", "crmField": "softwareLicence", "options": ["Monthly", "Annual", "One-Time Purchase"] },
+          { "name": "preferredOS", "label": "Preferred OS", "type": "select", "crmField": "preferredOs", "options": ["Android", "iOS / iPad", "Windows", "No Preference"] },
+          { "name": "paymentProcessing", "label": "Payment Provider", "type": "select", "crmField": "paymentProcessing", "options": ["AIB Merchant Services", "BOI Payment Acceptance", "Elavon", "Stripe Terminal", "Other / No Preference"] },
+          { "name": "numberOfLocations", "label": "Number of Locations", "type": "select", "crmField": "numberOfLocations", "options": ["1", "2", "3", "4", "5+"] },
+          { "name": "usersPerLocation", "label": "Users Per Location", "type": "select", "crmField": "usersPerLocation", "options": ["1", "2-3", "4-5", "6-10", "10+"] },
+          { "name": "installationCost", "label": "Total Budget", "type": "text", "crmField": "installationCost", "placeholder": "e.g. 3000" }
+        ]
+      },
+      {
+        "title": "Primary Contact",
+        "fields": [
+          { "name": "signatoryName", "label": "Contact Name", "type": "text", "required": true },
+          { "name": "email", "label": "Contact Email", "type": "email", "required": true },
+          { "name": "phone", "label": "Phone Number", "type": "tel", "required": true },
+          { "name": "jobTitle", "label": "Job Title", "type": "text" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "business-loan",
+    "name": "Small Business Loan",
+    "description": "Business financing and loan solutions",
+    "icon": "wallet",
+    "commissionRate": "5",
+    "steps": [
+      {
+        "title": "Business Details",
+        "fields": [
+          { "name": "tradingName", "label": "Trading Name", "type": "text", "required": true, "crmField": "name" },
+          { "name": "ltdName", "label": "Registered / Ltd Name", "type": "text", "crmField": "domainName.primaryLinkLabel" },
+          { "name": "croNumber", "label": "CRO Number", "type": "text", "crmField": "croNumber" },
+          { "name": "vatNumber", "label": "VAT Number", "type": "text", "crmField": "vatNumber" },
+          { "name": "businessAddress", "label": "Business Address", "type": "text", "required": true, "crmField": "address.addressStreet1" },
+          { "name": "industrySector", "label": "Industry Sector", "type": "select", "crmField": "industrySector", "options": ["Restaurant", "Cafe", "Pub / Bar", "Retail", "Takeaway", "Hotel", "Salon / Spa", "Construction", "Professional Services", "Other"] },
+          { "name": "sellerEmail", "label": "Business Email", "type": "email", "required": true, "crmField": "sellerEmail" }
+        ]
+      },
+      {
+        "title": "Loan Details",
+        "fields": [
+          { "name": "hardwareRequirement", "label": "Loan Amount Required", "type": "select", "crmField": "hardwareRequirement", "options": ["5,000 - 10,000", "10,000 - 25,000", "25,000 - 50,000", "50,000 - 100,000", "100,000+"] },
+          { "name": "softwareRequirement", "label": "Loan Purpose", "type": "select", "crmField": "softwareRequirement", "options": ["Equipment Purchase", "Working Capital", "Expansion", "Renovation", "Stock / Inventory", "Other"] },
+          { "name": "paymentProcessing", "label": "Preferred Term", "type": "select", "crmField": "paymentProcessing", "options": ["6 months", "12 months", "24 months", "36 months", "48 months", "60 months"] },
+          { "name": "numberOfLocations", "label": "Years in Business", "type": "select", "crmField": "numberOfLocations", "options": ["Less than 1", "1-2", "3-5", "5-10", "10+"] },
+          { "name": "installationCost", "label": "Annual Turnover", "type": "text", "crmField": "installationCost", "placeholder": "e.g. 250000" }
+        ]
+      },
+      {
+        "title": "Primary Contact",
+        "fields": [
+          { "name": "signatoryName", "label": "Contact Name", "type": "text", "required": true },
+          { "name": "email", "label": "Contact Email", "type": "email", "required": true },
+          { "name": "phone", "label": "Phone Number", "type": "tel", "required": true },
+          { "name": "jobTitle", "label": "Job Title", "type": "text" }
+        ]
+      }
+    ]
+  }
+]
