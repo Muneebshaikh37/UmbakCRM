@@ -1,4 +1,5 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ManagedIframe } from '@/media-access/components/ManagedIframe';
 import { useWorkspaceIframeMediaPermissions } from '@/media-access/hooks/useWorkspaceIframeMediaPermissions';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
@@ -7,7 +8,6 @@ import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { PageLayoutWidgetNoDataDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
 import { styled } from '@linaria/react';
-import { useAtomValue } from 'jotai';
 import { useMemo, useState } from 'react';
 import { MEDIA_CAPABILITIES } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -67,7 +67,7 @@ export const IframeWidget = ({ widget }: IframeWidgetProps) => {
   const iframeMediaPermissions = useWorkspaceIframeMediaPermissions();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
   const isWorkspaceWidget = getIsMetadataItemCustom(widget);
-  const currentWorkspaceMember = useAtomValue(currentWorkspaceMemberState);
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
 
   const configuration = widget.configuration;
 
