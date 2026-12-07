@@ -198,6 +198,9 @@
 <body>
 
 <div class="container">
+  <div id="iframeBanner" style="display:none;background:var(--ip-green-light);border:1px solid var(--ip-green);border-radius:var(--ip-radius);padding:8px 16px;margin-bottom:16px;text-align:center;">
+    <a id="openFullTab" href="#" target="_blank" style="color:var(--ip-green-dark);font-weight:600;font-size:13px;text-decoration:none;">Open form in full screen &#x2197;</a>
+  </div>
   <div class="header">
     <img src="logo.png" alt="Irish Payments" onerror="this.style.display='none'">
     <h1>New Customer Submission</h1>
@@ -481,6 +484,13 @@ function esc(str) {
 }
 
 init();
+
+if (window !== window.top) {
+  var banner = document.getElementById('iframeBanner');
+  var link = document.getElementById('openFullTab');
+  banner.style.display = '';
+  link.href = window.location.href;
+}
 </script>
 </body>
 </html>

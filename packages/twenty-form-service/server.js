@@ -43,7 +43,6 @@ const TWENTY_API_URL = process.env.TWENTY_API_URL || 'http://twenty-server:3000/
 const TWENTY_API_KEY = process.env.TWENTY_API_KEY;
 const SIGN_INTEGRATION_URL = process.env.SIGN_INTEGRATION_URL || 'http://twenty-sign-bridge:4001';
 const PORT = process.env.PORT || 4000;
-const BASE_PATH = (process.env.BASE_PATH || '/').replace(/\/+$/, '') || '/';
 
 const PRODUCTS_FILE = path.join(__dirname, 'products.json');
 let products = JSON.parse(fs.readFileSync(PRODUCTS_FILE, 'utf8'));
@@ -52,7 +51,11 @@ function saveProducts() {
   fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(products, null, 2) + '\n');
 }
 
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@irishpayments.ie';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin';
+
+const crypto = require('crypto');
+const adminSessions = new Map();
 
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -63,15 +66,14 @@ const adminLimiter = rateLimit({
 });
 
 function requireAdmin(req, res, next) {
-  const auth = req.headers.authorization;
-  if (!auth || !auth.startsWith('Basic ')) {
-    res.setHeader('WWW-Authenticate', 'Basic realm="Admin"');
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token || !adminSessions.has(token)) {
     return res.status(401).json({ error: 'Authentication required' });
   }
-  const decoded = Buffer.from(auth.split(' ')[1], 'base64').toString();
-  const [, password] = decoded.split(':');
-  if (password !== ADMIN_PASSWORD) {
-    return res.status(403).json({ error: 'Invalid password' });
+  const session = adminSessions.get(token);
+  if (Date.now() - session.created > 8 * 60 * 60 * 1000) {
+    adminSessions.delete(token);
+    return res.status(401).json({ error: 'Session expired' });
   }
   next();
 }
@@ -86,32 +88,48 @@ const FILE_FIELDS = [
   { name: 'docMenu', maxCount: 5 },
 ];
 
-const router = express.Router();
-router.use(express.json());
+const formRouter = express.Router();
+formRouter.use(express.json());
 
-const basePath = BASE_PATH.endsWith('/') ? BASE_PATH : BASE_PATH + '/';
-router.get('/', (_req, res) => {
+const formBasePath = '/form/';
+formRouter.get('/', (_req, res) => {
   const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
-  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${basePath}">`));
+  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${formBasePath}">`));
 });
-router.get('/dashboard', (_req, res) => {
+formRouter.get('/dashboard', (_req, res) => {
   const html = fs.readFileSync(path.join(__dirname, 'public', 'dashboard.html'), 'utf8');
-  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${basePath}">`));
+  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${formBasePath}">`));
 });
-router.use(express.static(path.join(__dirname, 'public')));
+formRouter.use(express.static(path.join(__dirname, 'public')));
 
-router.get('/admin', (_req, res) => {
+const builderRouter = express.Router();
+builderRouter.use(express.json());
+
+const builderBasePath = '/formbuilder/';
+builderRouter.get('/', (_req, res) => {
   const html = fs.readFileSync(path.join(__dirname, 'public', 'admin.html'), 'utf8');
-  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${basePath}">`));
+  res.type('html').send(html.replace('<head>', `<head>\n  <base href="${builderBasePath}">`));
+});
+builderRouter.use(express.static(path.join(__dirname, 'public')));
+
+builderRouter.post('/api/login', adminLimiter, (req, res) => {
+  const { email, password } = req.body;
+  if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(token, { email, created: Date.now() });
+  res.json({ token, email });
 });
 
-router.get('/health', (_req, res) => res.json({ status: 'ok' }));
+formRouter.get('/health', (_req, res) => res.json({ status: 'ok' }));
+builderRouter.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
-router.get('/api/admin/products', adminLimiter, requireAdmin, (_req, res) => {
+builderRouter.get('/api/admin/products', requireAdmin, (_req, res) => {
   res.json(products);
 });
 
-router.post('/api/admin/products', adminLimiter, requireAdmin, (req, res) => {
+builderRouter.post('/api/admin/products', requireAdmin, (req, res) => {
   const product = req.body;
   if (!product.id || !product.name) {
     return res.status(400).json({ error: 'id and name required' });
@@ -125,7 +143,7 @@ router.post('/api/admin/products', adminLimiter, requireAdmin, (req, res) => {
   res.json({ success: true, product });
 });
 
-router.put('/api/admin/products/:id', adminLimiter, requireAdmin, (req, res) => {
+builderRouter.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   const index = products.findIndex(p => p.id === req.params.id);
   if (index === -1) return res.status(404).json({ error: 'Product not found' });
   products[index] = { ...products[index], ...req.body, id: req.params.id };
@@ -133,7 +151,7 @@ router.put('/api/admin/products/:id', adminLimiter, requireAdmin, (req, res) => 
   res.json({ success: true, product: products[index] });
 });
 
-router.delete('/api/admin/products/:id', adminLimiter, requireAdmin, (req, res) => {
+builderRouter.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
   const index = products.findIndex(p => p.id === req.params.id);
   if (index === -1) return res.status(404).json({ error: 'Product not found' });
   products.splice(index, 1);
@@ -141,20 +159,20 @@ router.delete('/api/admin/products/:id', adminLimiter, requireAdmin, (req, res) 
   res.json({ success: true });
 });
 
-router.get('/api/products', (_req, res) => {
+formRouter.get('/api/products', (_req, res) => {
   res.json(products.map(({ id, name, description, icon, commissionRate, commissionType, steps }) => ({
     id, name, description, icon, commissionRate, commissionType,
     stepTitles: steps.map(s => s.title),
   })));
 });
 
-router.get('/api/products/:id', (req, res) => {
+formRouter.get('/api/products/:id', (req, res) => {
   const product = products.find(p => p.id === req.params.id);
   if (!product) return res.status(404).json({ error: 'Product not found' });
   res.json(product);
 });
 
-router.get('/api/dashboard-data', async (req, res) => {
+formRouter.get('/api/dashboard-data', async (req, res) => {
   try {
     const { memberId } = req.query;
     if (!memberId) return res.status(400).json({ error: 'memberId required' });
@@ -190,7 +208,7 @@ router.get('/api/dashboard-data', async (req, res) => {
   }
 });
 
-router.post('/api/submit', submitLimiter, upload.fields(FILE_FIELDS), async (req, res) => {
+formRouter.post('/api/submit', submitLimiter, upload.fields(FILE_FIELDS), async (req, res) => {
   try {
     if (!TWENTY_API_KEY) {
       return res.status(500).json({ error: 'Server not configured' });
@@ -460,12 +478,13 @@ function cleanupAllFiles(filesMap) {
   }
 }
 
-app.use(BASE_PATH, router);
+app.use('/form', formRouter);
+app.use('/formbuilder', builderRouter);
 
-if (BASE_PATH !== '/') {
-  app.get('/', (_req, res) => res.redirect(BASE_PATH));
-}
+app.get('/', (_req, res) => res.redirect('/form'));
 
 app.listen(PORT, () => {
-  console.log(`Form service running on port ${PORT} at ${BASE_PATH}`);
+  console.log(`Form service running on port ${PORT}`);
+  console.log(`  /form        - customer form (public)`);
+  console.log(`  /formbuilder - product admin (login required)`);
 });

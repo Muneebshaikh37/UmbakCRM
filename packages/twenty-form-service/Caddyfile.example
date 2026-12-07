@@ -3,6 +3,10 @@ crm.irishpayments.ie {
         reverse_proxy twenty-form:4000
     }
 
+    handle /formbuilder* {
+        reverse_proxy twenty-form:4000
+    }
+
     handle {
         reverse_proxy twenty-server:3000
     }

@@ -113,14 +113,22 @@
 <body>
 
 <div class="container">
+  <div id="iframeBanner" style="display:none;background:var(--ip-green-light);border:1px solid var(--ip-green);border-radius:var(--ip-radius);padding:8px 16px;margin-bottom:16px;text-align:center;">
+    <a id="openFullTab" href="#" target="_blank" style="color:var(--ip-green-dark);font-weight:600;font-size:13px;text-decoration:none;">Open admin panel in full screen &#x2197;</a>
+  </div>
   <h1>Product Manager</h1>
   <p class="subtitle">Add, edit, and configure products for the agent form</p>
 
   <div id="loginSection" class="login-card">
     <div class="field">
-      <label>Admin Password</label>
-      <input type="password" id="adminPassword" placeholder="Enter admin password">
+      <label>Email</label>
+      <input type="email" id="adminEmail" placeholder="Enter your email">
     </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="adminPassword" placeholder="Enter password">
+    </div>
+    <div id="loginError" style="color:var(--ip-error);font-size:13px;margin-bottom:8px;display:none;"></div>
     <div class="btn-row">
       <button class="btn btn-primary" onclick="login()">Login</button>
     </div>
@@ -270,28 +278,37 @@
 <div class="toast" id="toast"></div>
 
 <script>
-var authHeader = '';
+var authToken = '';
 var allProducts = [];
 var editingProduct = null;
 var editingStepIndex = -1;
 var editingFieldIndex = -1;
 
-function login() {
+async function login() {
+  var email = document.getElementById('adminEmail').value;
   var pw = document.getElementById('adminPassword').value;
-  authHeader = 'Basic ' + btoa('admin:' + pw);
-  loadProducts();
+  var errEl = document.getElementById('loginError');
+  errEl.style.display = 'none';
+  if (!email || !pw) { errEl.textContent = 'Email and password required'; errEl.style.display = ''; return; }
+  try {
+    var res = await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pw }) });
+    if (!res.ok) { var err = await res.json().catch(function() { return {}; }); errEl.textContent = err.error || 'Login failed'; errEl.style.display = ''; return; }
+    var data = await res.json();
+    authToken = data.token;
+    loadProducts();
+  } catch (e) { errEl.textContent = 'Connection error'; errEl.style.display = ''; }
 }
 
-document.getElementById('adminPassword').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') login();
-});
+document.getElementById('adminEmail').addEventListener('keydown', function(e) { if (e.key === 'Enter') login(); });
+document.getElementById('adminPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') login(); });
 
 async function api(method, path, body) {
-  var opts = { method, headers: { 'Authorization': authHeader, 'Content-Type': 'application/json' } };
+  var opts = { method, headers: { 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json' } };
   if (body) opts.body = JSON.stringify(body);
   var res = await fetch('api/admin' + path, opts);
   if (res.status === 401 || res.status === 403) {
-    toast('Invalid password', true);
+    toast('Session expired', true);
+    logout();
     throw new Error('Auth failed');
   }
   return res.json();
@@ -579,15 +596,24 @@ function updateCommissionLabel() {
 document.getElementById('editCommissionType').addEventListener('change', updateCommissionLabel);
 
 function logout() {
-  authHeader = '';
+  authToken = '';
   allProducts = [];
   editingProduct = null;
   document.getElementById('adminSection').classList.add('hidden');
   document.getElementById('editorSection').classList.add('hidden');
   document.getElementById('loginSection').classList.remove('hidden');
+  document.getElementById('adminEmail').value = '';
   document.getElementById('adminPassword').value = '';
+  document.getElementById('loginError').style.display = 'none';
   document.getElementById('productList').innerHTML = '';
   toast('Logged out');
+}
+
+if (window !== window.top) {
+  var banner = document.getElementById('iframeBanner');
+  var link = document.getElementById('openFullTab');
+  banner.style.display = '';
+  link.href = window.location.href;
 }
 </script>
 </body>
