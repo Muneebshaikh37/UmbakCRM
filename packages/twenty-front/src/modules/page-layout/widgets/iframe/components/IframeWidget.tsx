@@ -140,7 +140,7 @@ export const IframeWidget = ({ widget }: IframeWidgetProps) => {
         onLoad={handleIframeLoad}
         onError={handleIframeError}
         sandbox={doNotTranslate(
-          'allow-scripts allow-forms allow-popups allow-same-origin',
+          'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin',
         )}
         allow="encrypted-media"
         allowFullScreen
