@@ -31,7 +31,7 @@ app.use(cors({
 
 const submitLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 50,
   message: { error: 'Too many submissions. Please try again later.' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -100,7 +100,7 @@ router.post('/api/submit', submitLimiter, upload.fields(FILE_FIELDS), async (req
   } catch (err) {
     cleanupAllFiles(req.files);
     console.error('Submission error:', err.message);
-    res.status(500).json({ error: 'Submission failed. Please try again.' });
+    res.status(500).json({ error: err.message || 'Submission failed. Please try again.' });
   }
 });
 
@@ -118,18 +118,31 @@ function fileFieldLabel(fieldName) {
 }
 
 async function graphql(query, variables, endpoint = 'graphql') {
-  const response = await fetch(`${TWENTY_API_URL}/${endpoint}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${TWENTY_API_KEY}`,
-    },
-    body: JSON.stringify({ query, variables }),
-  });
+  const url = `${TWENTY_API_URL}/${endpoint}`;
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${TWENTY_API_KEY}`,
+      },
+      body: JSON.stringify({ query, variables }),
+    });
+  } catch (fetchErr) {
+    throw new Error(`GraphQL fetch failed (${url}): ${fetchErr.message}`);
+  }
 
-  const json = await response.json();
+  const text = await response.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch (_) {
+    throw new Error(`GraphQL non-JSON response (${response.status}): ${text.slice(0, 200)}`);
+  }
+
   if (json.errors && json.errors.length > 0) {
-    throw new Error(json.errors[0].message);
+    throw new Error(`GraphQL error: ${json.errors[0].message}`);
   }
   return json.data;
 }
