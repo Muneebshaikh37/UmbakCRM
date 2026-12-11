@@ -9,6 +9,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(helmet({
   contentSecurityPolicy: {
@@ -352,25 +353,56 @@ async function createPerson(data, companyId) {
   const firstName = nameParts[0] || 'Unknown';
   const lastName = nameParts.slice(1).join(' ') || 'Unknown';
 
-  const result = await graphql(
-    `mutation CreatePerson($input: PersonCreateInput!) {
-      createPerson(data: $input) { id }
-    }`,
-    {
-      input: {
-        name: { firstName, lastName },
-        emails: { primaryEmail: data.email || '' },
-        phones: {
-          primaryPhoneNumber: data.phone || '',
-          primaryPhoneCountryCode: 'IE',
-          primaryPhoneCallingCode: '+353',
+  try {
+    const result = await graphql(
+      `mutation CreatePerson($input: PersonCreateInput!) {
+        createPerson(data: $input) { id }
+      }`,
+      {
+        input: {
+          name: { firstName, lastName },
+          emails: { primaryEmail: data.email || '' },
+          phones: {
+            primaryPhoneNumber: data.phone || '',
+            primaryPhoneCountryCode: 'IE',
+            primaryPhoneCallingCode: '+353',
+          },
+          companyId,
+          jobTitle: data.jobTitle || '',
         },
-        companyId,
-        jobTitle: data.jobTitle || '',
-      },
+      }
+    );
+    return result.createPerson.id;
+  } catch (err) {
+    if (err.message && err.message.includes('duplicate')) {
+      console.warn('Person already exists, linking to new company:', data.email);
+      try {
+        const search = await graphql(
+          `query FindPerson($email: String!) {
+            people(filter: { emails: { primaryEmail: { eq: $email } } }) {
+              edges { node { id } }
+            }
+          }`,
+          { email: data.email }
+        );
+        const edges = search.people?.edges || [];
+        if (edges.length > 0) {
+          const personId = edges[0].node.id;
+          await graphql(
+            `mutation UpdatePerson($id: ID!, $input: PersonUpdateInput!) {
+              updatePerson(id: $id, data: $input) { id }
+            }`,
+            { id: personId, input: { companyId } }
+          );
+          return personId;
+        }
+      } catch (linkErr) {
+        console.warn('Could not link existing person:', linkErr.message);
+      }
+      return null;
     }
-  );
-  return result.createPerson.id;
+    throw err;
+  }
 }
 
 async function createApplicationNote(data, companyId, productConfig) {
