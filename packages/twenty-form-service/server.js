@@ -312,14 +312,14 @@ async function graphql(query, variables, endpoint = 'graphql') {
 
 async function createCompany(data, productConfig) {
   const input = {
-    name: data.tradingName || 'Unknown Company',
-    domainName: { primaryLinkUrl: '', primaryLinkLabel: data.ltdName || '' },
-    address: { addressStreet1: data.businessAddress || '' },
-    croNumber: data.croNumber || '',
-    vatNumber: data.vatNumber || '',
+    name: (data.tradingName || 'Unknown Company').trim(),
+    domainName: { primaryLinkUrl: '', primaryLinkLabel: (data.ltdName || '').trim() },
+    address: { addressStreet1: (data.businessAddress || '').trim() },
+    croNumber: (data.croNumber || '').trim(),
+    vatNumber: (data.vatNumber || '').trim(),
     industrySector: data.industrySector || '',
     industrySubcategory: data.industrySubcategory || '',
-    sellerEmail: data.sellerEmail || '',
+    sellerEmail: (data.sellerEmail || '').trim(),
     numberOfLocations: data.numberOfLocations || '',
     usersPerLocation: data.usersPerLocation || '',
     hardwareRequirement: data.hardwareRequirement || '',
@@ -361,9 +361,9 @@ async function createPerson(data, companyId) {
       {
         input: {
           name: { firstName, lastName },
-          emails: { primaryEmail: data.email || '' },
+          emails: { primaryEmail: (data.email || '').trim() },
           phones: {
-            primaryPhoneNumber: data.phone || '',
+            primaryPhoneNumber: (data.phone || '').trim(),
             primaryPhoneCountryCode: 'IE',
             primaryPhoneCallingCode: '+353',
           },
